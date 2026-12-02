@@ -125,33 +125,8 @@ export default function AdminSettingsPage() {
     }
 
     return (
-        <div className="min-h-screen bg-white text-black font-mono selection:bg-neon selection:text-black pb-24">
-            {/* Grid Pattern Background */}
-            <div className="fixed inset-0 pointer-events-none opacity-20"
-                style={{ backgroundImage: 'radial-gradient(#000 0.5px, transparent 0.5px)', backgroundSize: '24px 24px' }} />
-
-            {/* Header */}
-            <header className="sticky top-0 z-50 bg-white border-b-4 border-black">
-                <div className="max-w-[1440px] mx-auto px-6 h-24 flex items-center justify-between">
-                    <motion.div
-                        initial={{ x: -20, opacity: 0 }}
-                        animate={{ x: 0, opacity: 1 }}
-                        className="flex items-center gap-0 border-4 border-black bg-[#adff2f] px-4 py-2 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]"
-                    >
-                        <Terminal className="w-6 h-6 mr-2 font-bold" />
-                        <h2 className="text-2xl font-black tracking-tighter uppercase">Mahmoud.Dev</h2>
-                    </motion.div>
-
-                    <nav className="hidden md:flex items-center gap-4">
-                        <Link href="/admin/dashboard"
-                            className="bg-black text-white px-6 py-2 border-4 border-black font-bold uppercase text-sm hover:text-[#adff2f] transition-colors">
-                            BACK_TO_DASHBOARD
-                        </Link>
-                    </nav>
-                </div>
-            </header>
-
-            <main className="max-w-4xl mx-auto px-6 py-12 relative z-10">
+        <div className="text-black font-mono selection:bg-neon selection:text-black pb-24">
+            <main className="max-w-4xl mx-auto py-4 relative z-10">
                 <motion.div
                     initial={{ opacity: 0, x: -20 }}
                     animate={{ opacity: 1, x: 0 }}

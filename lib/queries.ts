@@ -29,6 +29,16 @@ export const getCachedProjects = unstable_cache(
     { tags: [CACHE_TAGS.PROJECTS] }
 )
 
+export const getCachedAllProjects = unstable_cache(
+    async () => {
+        return prisma.project.findMany({
+            orderBy: [{ featured: 'desc' }, { order: 'asc' }, { createdAt: 'desc' }]
+        })
+    },
+    ['public-all-projects'],
+    { tags: [CACHE_TAGS.PROJECTS] }
+)
+
 export const getCachedExperiences = unstable_cache(
     async () => {
         return prisma.experience.findMany({ orderBy: { order: 'asc' } })

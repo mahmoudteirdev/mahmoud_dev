@@ -1,4 +1,5 @@
 import React from 'react'
+import type { Metadata } from 'next'
 import prisma from '@/lib/db'
 import { notFound } from 'next/navigation'
 import Image from 'next/image'
@@ -7,6 +8,28 @@ import { ExternalLink, Github, ArrowLeft } from 'lucide-react'
 
 interface PageProps {
     params: Promise<{ id: string }>
+}
+
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+    const { id } = await params
+    const project = await prisma.project.findUnique({
+        where: { id },
+        select: { title: true, description: true, image: true },
+    })
+
+    if (!project) {
+        return { title: 'Project Not Found | MAHMOUD.DEV' }
+    }
+
+    return {
+        title: `${project.title} | MAHMOUD TEIR`,
+        description: project.description.slice(0, 160),
+        openGraph: {
+            title: `${project.title} | MAHMOUD TEIR`,
+            description: project.description.slice(0, 160),
+            ...(project.image ? { images: [{ url: project.image }] } : {}),
+        },
+    }
 }
 
 export default async function ProjectPage({ params }: PageProps) {

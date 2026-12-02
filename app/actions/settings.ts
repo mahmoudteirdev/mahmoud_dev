@@ -1,9 +1,10 @@
 "use server"
 
 import prisma from "@/lib/db"
-import { auth } from "@/lib/auth"
-import { headers } from "next/headers"
-import { revalidatePath } from "next/cache"
+import { revalidatePath, updateTag } from "next/cache"
+import { CACHE_TAGS } from "@/lib/queries"
+import { requireAdmin } from "@/lib/auth-helpers"
+import { siteSettingsSchema, type SiteSettingsInput } from "@/lib/validations/settings"
 
 const SETTINGS_ID = "global"
 
@@ -13,7 +14,6 @@ export async function getSiteSettings() {
             where: { id: SETTINGS_ID }
         })
 
-        // Return default settings if none exist yet
         if (!settings) {
             return await prisma.siteSettings.create({
                 data: { id: SETTINGS_ID }
@@ -27,40 +27,28 @@ export async function getSiteSettings() {
     }
 }
 
-export async function updateSiteSettings(data: {
-    heroTitle?: string
-    heroSubtitle?: string
-    marqueeText?: string
-    aboutSkills?: string[]
-    contactText?: string
-    githubUrl?: string
-    linkedinUrl?: string
-    twitterUrl?: string
-    displayEmail?: string
-    bioHeadline?: string
-    bioEst?: string
-}) {
-    let session;
+export async function updateSiteSettings(data: SiteSettingsInput) {
     try {
-        session = await auth.api.getSession({
-            headers: await headers()
-        })
+        await requireAdmin()
     } catch (e) {
-        console.warn("Failed to get session during settings update:", e)
-        return { success: false, error: "Authentication error. Your session might be invalid." }
+        return { success: false, error: e instanceof Error ? e.message : "Unauthorized" }
     }
 
-    if (!session?.user) {
-        return { success: false, error: "Unauthorized" }
+    const parsed = siteSettingsSchema.safeParse(data)
+    if (!parsed.success) {
+        return {
+            success: false,
+            error: parsed.error.issues[0]?.message || "Invalid settings data",
+        }
     }
 
     try {
         const settings = await prisma.siteSettings.upsert({
             where: { id: SETTINGS_ID },
-            update: data,
+            update: parsed.data,
             create: {
                 id: SETTINGS_ID,
-                ...data
+                ...parsed.data
             }
         })
 
@@ -73,7 +61,9 @@ export async function updateSiteSettings(data: {
         })
 
         revalidatePath("/")
+        revalidatePath("/projects")
         revalidatePath("/admin/settings")
+        updateTag(CACHE_TAGS.SITE_SETTINGS)
         return { success: true, settings }
     } catch (error) {
         console.error("Site settings update error:", error)

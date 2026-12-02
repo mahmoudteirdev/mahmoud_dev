@@ -8,13 +8,35 @@ const jetbrainsMono = JetBrains_Mono({
   variable: '--font-mono',
 });
 
+const appUrl =
+  process.env.NEXT_PUBLIC_APP_URL ||
+  process.env.BETTER_AUTH_URL ||
+  'https://mahmoud-teir.vercel.app';
+
 export const metadata: Metadata = {
+  metadataBase: new URL(appUrl),
   title: 'MAHMOUD TEIR | Full-Stack Engineer',
-  description: 'Software Developer specializing in building high-performance web applications with modern technologies. I turn complex problems into raw, efficient code.',
+  description:
+    'Software Developer specializing in building high-performance web applications with modern technologies. I turn complex problems into raw, efficient code.',
   authors: [{ name: 'Mahmoud Teir' }],
   creator: 'Mahmoud Teir',
   icons: {
     icon: '/favicon.svg',
+  },
+  openGraph: {
+    type: 'website',
+    locale: 'en_US',
+    url: appUrl,
+    siteName: 'MAHMOUD.DEV',
+    title: 'MAHMOUD TEIR | Full-Stack Engineer',
+    description:
+      'Software Developer specializing in building high-performance web applications with modern technologies.',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'MAHMOUD TEIR | Full-Stack Engineer',
+    description:
+      'Software Developer specializing in building high-performance web applications with modern technologies.',
   },
 };
 

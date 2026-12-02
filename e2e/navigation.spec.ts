@@ -19,18 +19,14 @@ test.describe('Landing Page Navigation', () => {
 
         // Desktop uses standard text, mobile might use an icon, but we have a Search button on both
         if (isMobile) {
-            // Assuming mobile has a specific hamburger menu or search icon we should click first
-            // Let's rely on the CMD+K short hand visible or the explicit button
-            const searchBtn = page.locator('button').filter({ hasText: 'SEARCH' }).first()
+            const searchBtn = page.getByRole('button', { name: /search/i }).first()
             if (await searchBtn.isVisible()) {
                 await searchBtn.click()
             } else {
-                // Fallback to keyboard shortcut if button not easily targeted
                 await page.keyboard.press('Meta+K')
             }
         } else {
-            // Desktop Search button in Navbar
-            await page.getByText('SEARCH [CMD+K]').click()
+            await page.getByRole('button', { name: /search/i }).first().click()
         }
 
         // Verify modal opens

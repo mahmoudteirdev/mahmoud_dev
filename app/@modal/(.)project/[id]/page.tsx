@@ -64,7 +64,7 @@ export default async function ProjectModal({ params }: PageProps) {
                 {/* Content Grid */}
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-10 mb-12">
                     <div className="lg:col-span-2">
-                        <h4 className="text-xs font-black uppercase mb-4 opacity-40">// DESCRIPTION</h4>
+                        <h4 className="text-xs font-black uppercase mb-4 opacity-40">{"// DESCRIPTION"}</h4>
                         <div className="text-lg font-bold leading-relaxed space-y-4">
                             {project.description.split('\n').map((para, i) => (
                                 <p key={i}>{para}</p>
@@ -74,7 +74,7 @@ export default async function ProjectModal({ params }: PageProps) {
                     
                     <div className="space-y-8">
                         <div>
-                            <h4 className="text-xs font-black uppercase mb-4 opacity-40">// LINKS</h4>
+                            <h4 className="text-xs font-black uppercase mb-4 opacity-40">{"// LINKS"}</h4>
                             <div className="flex flex-col gap-3">
                                 {project.liveUrl && (
                                     <a

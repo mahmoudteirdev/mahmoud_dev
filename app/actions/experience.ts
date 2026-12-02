@@ -1,17 +1,10 @@
 "use server"
 
 import prisma from "@/lib/db"
-import { revalidatePath, revalidateTag } from "next/cache"
+import { revalidatePath, updateTag } from "next/cache"
 import { CACHE_TAGS } from "@/lib/queries"
-import { auth } from "@/lib/auth"
-import { headers } from "next/headers"
+import { requireAdmin } from "@/lib/auth-helpers"
 import { experienceSchema } from "@/lib/validations/experience"
-
-async function requireAuth() {
-    const session = await auth.api.getSession({ headers: await headers() })
-    if (!session) throw new Error("Unauthorized")
-    return session
-}
 
 export async function getExperience() {
     return prisma.experience.findMany({ orderBy: { order: "asc" } })
@@ -19,7 +12,7 @@ export async function getExperience() {
 
 export async function createExperience(data: FormData) {
     try {
-        await requireAuth()
+        await requireAdmin()
 
         const parsed = experienceSchema.safeParse({
             company: data.get("company"),
@@ -39,20 +32,28 @@ export async function createExperience(data: FormData) {
             data: parsed.data,
         })
 
+        await prisma.securityLog.create({
+            data: {
+                event: 'CREATE_EXPERIENCE',
+                level: 'INFO',
+                details: `Experience "${experience.role} at ${experience.company}" created.`,
+            }
+        })
+
         revalidatePath("/admin/experience")
+        revalidatePath("/admin/dashboard")
         revalidatePath("/")
-        // @ts-ignore - Next.js types mismatch
-        revalidateTag(CACHE_TAGS.EXPERIENCES)
+        updateTag(CACHE_TAGS.EXPERIENCES)
         return { success: true, experience }
     } catch (error) {
         console.error("Failed to create experience:", error)
-        return { success: false, error: "Failed to create experience" }
+        return { success: false, error: error instanceof Error ? error.message : "Failed to create experience" }
     }
 }
 
 export async function updateExperience(id: string, data: FormData) {
     try {
-        await requireAuth()
+        await requireAdmin()
 
         const parsed = experienceSchema.safeParse({
             company: data.get("company"),
@@ -73,28 +74,45 @@ export async function updateExperience(id: string, data: FormData) {
             data: parsed.data,
         })
 
+        await prisma.securityLog.create({
+            data: {
+                event: 'UPDATE_EXPERIENCE',
+                level: 'INFO',
+                details: `Experience "${experience.role} at ${experience.company}" updated.`,
+            }
+        })
+
         revalidatePath("/admin/experience")
+        revalidatePath("/admin/dashboard")
         revalidatePath("/")
-        // @ts-ignore - Next.js types mismatch
-        revalidateTag(CACHE_TAGS.EXPERIENCES)
+        updateTag(CACHE_TAGS.EXPERIENCES)
         return { success: true, experience }
     } catch (error) {
         console.error("Failed to update experience:", error)
-        return { success: false, error: "Failed to update experience" }
+        return { success: false, error: error instanceof Error ? error.message : "Failed to update experience" }
     }
 }
 
 export async function deleteExperience(id: string) {
     try {
-        await requireAuth()
-        await prisma.experience.delete({ where: { id } })
+        await requireAdmin()
+        const experience = await prisma.experience.delete({ where: { id } })
+
+        await prisma.securityLog.create({
+            data: {
+                event: 'DELETE_EXPERIENCE',
+                level: 'WARNING',
+                details: `Experience "${experience.role} at ${experience.company}" deleted.`,
+            }
+        })
+
         revalidatePath("/admin/experience")
+        revalidatePath("/admin/dashboard")
         revalidatePath("/")
-        // @ts-ignore - Next.js types mismatch
-        revalidateTag(CACHE_TAGS.EXPERIENCES)
+        updateTag(CACHE_TAGS.EXPERIENCES)
         return { success: true }
     } catch (error) {
         console.error("Failed to delete experience:", error)
-        return { success: false, error: "Failed to delete experience" }
+        return { success: false, error: error instanceof Error ? error.message : "Failed to delete experience" }
     }
 }

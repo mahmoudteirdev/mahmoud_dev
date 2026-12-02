@@ -1,23 +1,10 @@
 "use server"
 
 import prisma from "@/lib/db"
-import { revalidatePath, revalidateTag } from "next/cache"
+import { revalidatePath, updateTag } from "next/cache"
 import { CACHE_TAGS } from "@/lib/queries"
-import { auth } from "@/lib/auth"
-import { headers } from "next/headers"
+import { requireAdmin } from "@/lib/auth-helpers"
 import { skillSchema } from "@/lib/validations/skill"
-
-async function requireAuth() {
-    let session;
-    try {
-        session = await auth.api.getSession({ headers: await headers() })
-    } catch (e) {
-        console.warn("Failed to get session in skills action:", e)
-        throw new Error("Authentication error")
-    }
-    if (!session) throw new Error("Unauthorized")
-    return session
-}
 
 export async function getSkills() {
     return prisma.skill.findMany({ orderBy: { order: "asc" } })
@@ -25,7 +12,7 @@ export async function getSkills() {
 
 export async function createSkill(data: FormData) {
     try {
-        await requireAuth()
+        await requireAdmin()
 
         const parsed = skillSchema.safeParse({
             name: data.get("name"),
@@ -34,7 +21,8 @@ export async function createSkill(data: FormData) {
         })
 
         if (!parsed.success) {
-            return { success: false, error: parsed.error.flatten().fieldErrors }
+            const firstMsg = parsed.error.issues[0]?.message || "Validation failed"
+            return { success: false, error: firstMsg }
         }
 
         const skill = await prisma.skill.create({ data: parsed.data })
@@ -47,17 +35,19 @@ export async function createSkill(data: FormData) {
             }
         })
         revalidatePath("/admin/skills")
+        revalidatePath("/admin/dashboard")
         revalidatePath("/")
+        updateTag(CACHE_TAGS.SKILLS)
         return { success: true, skill }
     } catch (error) {
         console.error("Failed to create skill:", error)
-        return { success: false, error: "Failed to create skill" }
+        return { success: false, error: error instanceof Error ? error.message : "Failed to create skill" }
     }
 }
 
 export async function updateSkill(id: string, data: FormData) {
     try {
-        await requireAuth()
+        await requireAdmin()
 
         const parsed = skillSchema.safeParse({
             name: data.get("name"),
@@ -66,7 +56,8 @@ export async function updateSkill(id: string, data: FormData) {
         })
 
         if (!parsed.success) {
-            return { success: false, error: parsed.error.flatten().fieldErrors }
+            const firstMsg = parsed.error.issues[0]?.message || "Validation failed"
+            return { success: false, error: firstMsg }
         }
 
         const skill = await prisma.skill.update({
@@ -82,17 +73,19 @@ export async function updateSkill(id: string, data: FormData) {
             }
         })
         revalidatePath("/admin/skills")
+        revalidatePath("/admin/dashboard")
         revalidatePath("/")
+        updateTag(CACHE_TAGS.SKILLS)
         return { success: true, skill }
     } catch (error) {
         console.error("Failed to update skill:", error)
-        return { success: false, error: "Failed to update skill" }
+        return { success: false, error: error instanceof Error ? error.message : "Failed to update skill" }
     }
 }
 
 export async function deleteSkill(id: string) {
     try {
-        await requireAuth()
+        await requireAdmin()
         const skill = await prisma.skill.delete({ where: { id } })
 
         await prisma.securityLog.create({
@@ -103,10 +96,12 @@ export async function deleteSkill(id: string) {
             }
         })
         revalidatePath("/admin/skills")
+        revalidatePath("/admin/dashboard")
         revalidatePath("/")
+        updateTag(CACHE_TAGS.SKILLS)
         return { success: true }
     } catch (error) {
         console.error("Failed to delete skill:", error)
-        return { success: false, error: "Failed to delete skill" }
+        return { success: false, error: error instanceof Error ? error.message : "Failed to delete skill" }
     }
 }

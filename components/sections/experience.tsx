@@ -55,7 +55,7 @@ export const Experience = ({ experiences }: { experiences: any[] }) => {
 
                     {experiences.length === 0 && (
                         <div className="border-4 border-black border-dashed p-12 text-center bg-white neo-shadow relative z-10">
-                            <p className="text-xl font-bold uppercase opacity-50 italic">// TIMELINE_SYSTEM_OFFLINE</p>
+                            <p className="text-xl font-bold uppercase opacity-50 italic">{"// TIMELINE_SYSTEM_OFFLINE"}</p>
                         </div>
                     )}
                 </div>

@@ -3,38 +3,30 @@
 import React, { useState } from 'react'
 import { motion, Variants } from 'framer-motion'
 import {
-    Terminal,
     UploadCloud,
     Save,
-    AlertTriangle,
     CheckCircle2,
-    ArrowLeft,
     ShieldAlert,
     History,
     Activity,
     FileText
 } from 'lucide-react'
-import { BrutalistToast, BrutalistConfirm } from '../components/brutalist-ui'
+import { BrutalistToast } from '../components/brutalist-ui'
 import { AnimatePresence } from 'framer-motion'
-import Link from 'next/link'
 import Image from 'next/image'
 import { authClient } from '@/lib/auth-client'
-import { UploadButton, UploadDropzone, useUploadThing } from '@/lib/uploadthing'
-import { useRouter } from 'next/navigation'
+import { useUploadThing } from '@/lib/uploadthing'
 import { updateAdminProfile, getProfileStats, revalidateUserCache } from '@/app/actions/profile'
 
 export default function AdminProfilePage() {
-    const router = useRouter()
     const { data: session } = authClient.useSession()
     const [loading, setLoading] = useState(false)
-    const [success, setSuccess] = useState(false)
     const fileInputRef = React.useRef<HTMLInputElement>(null)
     const cvFileInputRef = React.useRef<HTMLInputElement>(null)
     const [stats, setStats] = useState<{ memberSince: string | null, projectsLive: number }>({ memberSince: null, projectsLive: 0 })
     const [cvUploadProgress, setCvUploadProgress] = useState(0)
     const [pendingCvFileName, setPendingCvFileName] = useState<string | null>(null)
     const [notification, setNotification] = useState<{ msg: string, type: 'success' | 'error' | 'info' } | null>(null)
-    const [showDeleteConfirm, setShowDeleteConfirm] = useState(false)
 
     const showToast = (msg: string, type: 'success' | 'error' | 'info' = 'info') => {
         setNotification({ msg, type })
@@ -43,7 +35,8 @@ export default function AdminProfilePage() {
     const { startUpload, isUploading } = useUploadThing("imageUploader", {
         onClientUploadComplete: async (res) => {
             if (res && res[0]) {
-                await authClient.updateUser({ image: res[0].url })
+                const url = res[0].ufsUrl ?? res[0].url
+                await authClient.updateUser({ image: url })
                 await revalidateUserCache()
                 showToast('AVATAR_UPLOADED_SUCCESSFULLY', 'success')
                 setTimeout(() => window.location.reload(), 1500)
@@ -61,8 +54,9 @@ export default function AdminProfilePage() {
         onClientUploadComplete: async (res) => {
             setCvUploadProgress(0)
             if (res && res[0]) {
+                const url = res[0].ufsUrl ?? res[0].url
                 const originalName = pendingCvFileName || res[0].name
-                await authClient.updateUser({ cvUrl: res[0].url, cvName: originalName } as any)
+                await authClient.updateUser({ cvUrl: url, cvName: originalName } as Record<string, unknown>)
                 await revalidateUserCache()
                 setPendingCvFileName(null)
                 showToast('RESUME_UPLOADED_SUCCESSFULLY!', 'success')
@@ -168,37 +162,8 @@ export default function AdminProfilePage() {
     }
 
     return (
-        <div className="min-h-screen bg-white text-black font-mono selection:bg-neon selection:text-black">
-            {/* Grid Pattern Background */}
-            <div className="fixed inset-0 pointer-events-none opacity-20"
-                style={{ backgroundImage: 'radial-gradient(#000 0.5px, transparent 0.5px)', backgroundSize: '24px 24px' }} />
-
-            {/* Header */}
-            <header className="sticky top-0 z-50 bg-white border-b-4 border-black">
-                <div className="max-w-[1440px] mx-auto px-6 h-24 flex items-center justify-between">
-                    <motion.div
-                        initial={{ x: -20, opacity: 0 }}
-                        animate={{ x: 0, opacity: 1 }}
-                        className="flex items-center gap-0 border-4 border-black bg-[#adff2f] px-4 py-2 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]"
-                    >
-                        <Terminal className="w-6 h-6 mr-2 font-bold" />
-                        <h2 className="text-2xl font-black tracking-tighter uppercase">Mahmoud.Dev</h2>
-                    </motion.div>
-
-                    <nav className="hidden md:flex items-center gap-4">
-                        <Link href="/admin/dashboard"
-                            className="bg-black text-white px-6 py-2 border-4 border-black font-bold uppercase text-sm hover:text-[#adff2f] transition-colors">
-                            BACK_TO_DASHBOARD
-                        </Link>
-                        <Link href="/admin/logs"
-                            className="bg-black text-white px-6 py-2 border-4 border-black font-bold uppercase text-sm hover:text-[#adff2f] transition-colors">
-                            SECURITY_LOGS
-                        </Link>
-                    </nav>
-                </div>
-            </header>
-
-            <main className="max-w-7xl mx-auto px-6 py-12 relative z-10">
+        <div className="text-black font-mono selection:bg-neon selection:text-black">
+            <main className="max-w-7xl mx-auto py-4 relative z-10">
                 {/* Title */}
                 <motion.div
                     initial={{ opacity: 0, x: -20 }}
@@ -227,6 +192,7 @@ export default function AdminProfilePage() {
                                     src={session?.user?.image || "https://lh3.googleusercontent.com/aida-public/AB6AXuCN0-WWY0WN4jlxRmaYJFQukBBdesaswAi6-nMql4-nV6KYveZUcP5F0Qehj55N1UcBqOgD_IuCVTNA_-SR4-yqcIeSKpPmRyfLTyGPjCLI5_LDeJ-gpkJWanDenTrmthRgql1keV8sVUvB4Lq7xhMb16Bx96czZc2VJZ1oDmFcInO58suY3vsDGMZgcNtyNdjfdWZiHAfNki3bAfCVScOZwYt3P_wVI3Ji1KrxKlpf-1DUlx4uIZEwLKa3j8ZWnghG8cKNgjJK4Mlu"}
                                     alt="Admin Profile"
                                     fill
+                                    sizes="(max-width: 1024px) 100vw, 33vw"
                                     className="object-cover grayscale group-hover:grayscale-0 transition-all duration-500"
                                 />
                                 <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
@@ -293,7 +259,7 @@ export default function AdminProfilePage() {
                             </div>
                             {(session?.user as any)?.cvUrl && (
                                 <a
-                                    href={`/api/download-cv?url=${encodeURIComponent((session?.user as any).cvUrl)}&name=${encodeURIComponent((session?.user as any)?.cvName || 'resume.pdf')}`}
+                                    href="/api/download-cv"
                                     className="w-full mb-4 py-3 bg-neon border-4 border-black font-black uppercase shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:translate-y-1 hover:shadow-none transition-all flex items-center justify-center gap-2 block text-center"
                                 >
                                     DOWNLOAD_CURRENT_RESUME
@@ -429,35 +395,8 @@ export default function AdminProfilePage() {
                                             </>
                                         )}
                                     </button>
-
-                                    {success && (
-                                        <motion.div
-                                            initial={{ opacity: 0, y: 10 }}
-                                            animate={{ opacity: 1, y: 0 }}
-                                            className="mt-6 p-4 bg-black text-[#adff2f] border-4 border-[#adff2f] flex items-center justify-center gap-3 font-black uppercase"
-                                        >
-                                            <CheckCircle2 className="w-6 h-6" /> Data_Registry_Updated_Successfully
-                                        </motion.div>
-                                    )}
                                 </div>
                             </form>
-                        </div>
-
-                        {/* Danger Zone */}
-                        <div className="mt-8 md:mt-12">
-                            <div
-                                onClick={() => setShowDeleteConfirm(true)}
-                                className="bg-black text-white p-6 md:p-8 border-4 border-black shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] hover:bg-red-600 transition-colors cursor-pointer group"
-                            >
-                                <div className="flex items-center justify-between mb-2 md:mb-4">
-                                    <h3 className="text-2xl font-black uppercase italic text-red-500 group-hover:text-white transition-colors">DANGER_ZONE</h3>
-                                    <AlertTriangle className="w-10 h-10 text-red-500 group-hover:text-white group-hover:animate-pulse transition-colors" />
-                                </div>
-                                <p className="font-bold uppercase text-sm mb-6 max-w-md">Permanently delete your account and all associated data logs. This action is IRREVERSIBLE.</p>
-                                <button className="px-8 py-3 bg-red-600 border-4 border-black font-black uppercase hover:bg-white hover:text-black transition-all shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
-                                    DELETE_ACCOUNT
-                                </button>
-                            </div>
                         </div>
                     </motion.div>
                 </div>
@@ -472,28 +411,6 @@ export default function AdminProfilePage() {
                     />
                 )}
             </AnimatePresence>
-
-            <BrutalistConfirm
-                isOpen={showDeleteConfirm}
-                title="DELETE_ACCOUNT?"
-                message="Are you sure you want to permanently wipe your profile and all system logs? This action cannot be undone."
-                onConfirm={() => showToast('ACCOUNT_DELETION_NOT_IMPLEMENTED_YET', 'info')}
-                onCancel={() => setShowDeleteConfirm(false)}
-                confirmText="DELETE_EVERYTHING"
-                cancelText="CANCEL"
-            />
-
-            <footer className="mt-24 py-16 border-t-4 border-black bg-black text-white">
-                <div className="max-w-7xl mx-auto px-6 flex flex-col md:flex-row items-center justify-between gap-12">
-                    <div className="flex items-center gap-3 border-4 border-white p-3 bg-[#adff2f] text-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
-                        <Terminal className="w-6 h-6 font-bold" />
-                        <span className="text-xl font-black uppercase">Mahmoud.Dev</span>
-                    </div>
-                    <p className="text-sm font-bold uppercase text-center md:text-left">
-                        © {new Date().getFullYear()} Mahmoud. <br /> SYSTEM_STATUS: OPERATIONAL
-                    </p>
-                </div>
-            </footer>
         </div>
     )
 }

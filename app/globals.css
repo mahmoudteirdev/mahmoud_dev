@@ -2,9 +2,13 @@
 
 @theme {
   --font-mono: var(--font-mono);
+  --font-display: var(--font-mono);
 
   --color-neon: #adff2f;
   --color-brutalist-black: #000000;
+  --color-brutal-bg: #F4F4F0;
+  --color-brutal-pink: #FF3366;
+  --color-brutal-cyan: #00E5FF;
 
   --shadow-neo: 8px 8px 0px 0px rgba(0, 0, 0, 1);
   --shadow-neo-sm: 4px 4px 0px 0px rgba(0, 0, 0, 1);
@@ -78,6 +82,19 @@
   .neo-shadow-hover:hover {
     box-shadow: 12px 12px 0px 0px rgba(0, 0, 0, 1);
     transform: translate(-4px, -4px);
+  }
+
+  .brutal-shadow {
+    box-shadow: 6px 6px 0px 0px rgba(0, 0, 0, 1);
+  }
+
+  .brutal-shadow-hover {
+    transition: all 0.15s ease;
+  }
+
+  .brutal-shadow-hover:hover {
+    box-shadow: 6px 6px 0px 0px rgba(0, 0, 0, 1);
+    transform: translate(-2px, -2px);
   }
 
   /* Marquee Animation */

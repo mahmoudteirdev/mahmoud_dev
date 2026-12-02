@@ -32,14 +32,14 @@ export const Stack = ({ skills }: { skills: any[] }) => {
                                 </div>
                                 <h3 className="text-2xl md:text-3xl font-extrabold uppercase mb-4 leading-none tracking-tighter">{skill.name}</h3>
                                 <p className="font-bold uppercase text-xs md:text-sm leading-tight opacity-70">
-                                    // {skill.category} Development & Optimization
+                                    {"//"} {skill.category} Development &amp; Optimization
                                 </p>
                             </div>
                         );
                     })}
                     {skills.length === 0 && (
                         <div className="p-12 bg-white col-span-full text-center font-bold uppercase text-lg border-b-4 border-black">
-                            // NO_DATA_FOUND_IN_STACK
+                            {"// NO_DATA_FOUND_IN_STACK"}
                         </div>
                     )}
                 </div>

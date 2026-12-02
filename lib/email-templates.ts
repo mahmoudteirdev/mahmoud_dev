@@ -3,6 +3,27 @@
  * aesthetic: high-contrast, bold borders, neon accents
  */
 
+export function escapeHtml(unsafe: string): string {
+  return unsafe
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#039;");
+}
+
+function safeHref(url: string): string {
+  try {
+    const parsed = new URL(url);
+    if (parsed.protocol === "https:" || parsed.protocol === "http:") {
+      return escapeHtml(parsed.toString());
+    }
+  } catch {
+    // Ignore invalid URL
+  }
+  return "#";
+}
+
 export const recoveryEmailTemplate = (url: string) => `
 <!DOCTYPE html>
 <html>
@@ -81,7 +102,7 @@ export const recoveryEmailTemplate = (url: string) => `
     <div class="description">Secure uplink established. Proceed to restore system access.</div>
     
     <div class="button-container">
-      <a href="${url}" class="button">RESTORE_ACCESS</a>
+      <a href="${safeHref(url)}" class="button">RESTORE_ACCESS</a>
     </div>
     
     <p style="font-size: 12px; color: #666;">If you didn't request this, ignore this transmission. This link expires shortly.</p>
@@ -178,16 +199,16 @@ export const contactEmailTemplate = (name: string, email: string, message: strin
     <div class="info-grid">
       <div class="info-row">
         <span class="label">SENDER_IDENTITY</span>
-        <span class="value">${name}</span>
+        <span class="value">${escapeHtml(name)}</span>
       </div>
       <div class="info-row">
         <span class="label">SIGNAL_SOURCE</span>
-        <span class="value">${email}</span>
+        <span class="value">${escapeHtml(email)}</span>
       </div>
     </div>
     
     <div class="label" style="margin-bottom: 10px;">MESSAGE_PAYLOAD</div>
-    <div class="payload">${message}</div>
+    <div class="payload">${escapeHtml(message)}</div>
     
     <div class="footer">
       MAHMOUD.DEV_OS // CONTACT_PROTOCOL // SECURE_HUB
@@ -275,7 +296,7 @@ export const magicLinkEmailTemplate = (url: string) => `
     <div class="description">Secure access requested. Click below to authenticate your session.</div>
     
     <div class="button-container">
-      <a href="${url}" class="button">AUTHENTICATE_NOW</a>
+      <a href="${safeHref(url)}" class="button">AUTHENTICATE_NOW</a>
     </div>
     
     <p style="font-size: 12px; color: #666;">If you didn't request this magic link, ignore this transmission. This link expires shortly.</p>

@@ -3,7 +3,6 @@
 import React, { useEffect, useState, useRef } from 'react'
 import { Terminal } from 'lucide-react'
 
-// Define the shape of a security log based on our Prisma schema
 type SecurityLog = {
     id: string
     event: string
@@ -21,81 +20,95 @@ type FeedEvent = {
 }
 
 export default function LiveFeedTerminal() {
-    const [events, setEvents] = useState<FeedEvent[]>([])
+    const [events, setEvents] = useState<FeedEvent[]>(() => [{
+        id: 'init',
+        timestamp: new Date().toISOString(),
+        content: 'INITIALIZING SECURE TERMINAL CONNECTION...',
+        type: 'system'
+    }])
     const endOfFeedRef = useRef<HTMLDivElement>(null)
 
     useEffect(() => {
-        // Initial system event
-        setEvents([{
-            id: 'init',
-            timestamp: new Date().toISOString(),
-            content: 'INITIALIZING SECURE TERMINAL CONNECTION...',
-            type: 'system'
-        }])
+        let isDisposed = false
+        let reconnectTimer: ReturnType<typeof setTimeout> | null = null
+        let eventSource: EventSource | null = null
+        let retryDelay = 2000
 
-        const eventSource = new EventSource('/api/sse')
+        const connect = () => {
+            if (isDisposed) return
+            eventSource = new EventSource('/api/sse')
 
-        eventSource.onopen = () => {
-            setEvents(prev => [...prev.slice(-49), {
-                id: `conn-${Date.now()}`,
-                timestamp: new Date().toISOString(),
-                content: 'CONNECTION ESTABLISHED. LISTENING ON PORT 443.',
-                type: 'system'
-            }])
-        }
+            eventSource.onopen = () => {
+                retryDelay = 2000
+                setEvents(prev => [...prev.slice(-49), {
+                    id: `conn-${Date.now()}`,
+                    timestamp: new Date().toISOString(),
+                    content: 'CONNECTION ESTABLISHED. LISTENING ON PORT 443.',
+                    type: 'system'
+                }])
+            }
 
-        eventSource.onmessage = (event) => {
-            try {
-                const parsed = JSON.parse(event.data)
+            eventSource.onmessage = (event) => {
+                try {
+                    const parsed = JSON.parse(event.data)
 
-                if (parsed.type === 'connected') {
-                    setEvents(prev => [...prev.slice(-49), {
-                        id: `sys-${Date.now()}`,
-                        timestamp: new Date().toISOString(),
-                        content: parsed.message,
-                        type: 'system'
-                    }])
-                } else if (parsed.type === 'heartbeat') {
-                    // We don't always need to show heartbeats, but for effect in a brutalist UI:
-                    setEvents(prev => [...prev.slice(-49), {
-                        id: `hb-${Date.now()}`,
-                        timestamp: parsed.timestamp,
-                        content: 'SYS_HEARTBEAT_ACK',
-                        type: 'heartbeat'
-                    }])
-                } else if (parsed.type === 'log') {
-                    const logData = parsed.data as SecurityLog
-                    setEvents(prev => [...prev.slice(-49), {
-                        id: logData.id,
-                        timestamp: logData.timestamp,
-                        content: `[${logData.event}] ${logData.details || ''}`,
-                        type: 'log',
-                        level: logData.level
-                    }])
+                    if (parsed.type === 'connected') {
+                        setEvents(prev => [...prev.slice(-49), {
+                            id: `sys-${Date.now()}`,
+                            timestamp: new Date().toISOString(),
+                            content: parsed.message,
+                            type: 'system'
+                        }])
+                    } else if (parsed.type === 'heartbeat') {
+                        setEvents(prev => [...prev.slice(-49), {
+                            id: `hb-${Date.now()}`,
+                            timestamp: parsed.timestamp,
+                            content: 'SYS_HEARTBEAT_ACK',
+                            type: 'heartbeat'
+                        }])
+                    } else if (parsed.type === 'log') {
+                        const logData = parsed.data as SecurityLog
+                        setEvents(prev => [...prev.slice(-49), {
+                            id: logData.id,
+                            timestamp: logData.timestamp,
+                            content: `[${logData.event}] ${logData.details || ''}`,
+                            type: 'log',
+                            level: logData.level
+                        }])
+                    }
+                } catch (err) {
+                    console.error("Failed to parse SSE message", err)
                 }
-            } catch (err) {
-                console.error("Failed to parse SSE message", err)
+            }
+
+            eventSource.onerror = () => {
+                eventSource?.close()
+                if (isDisposed) return
+
+                setEvents(prev => [...prev.slice(-49), {
+                    id: `err-${Date.now()}`,
+                    timestamp: new Date().toISOString(),
+                    content: `CONNECTION INTERRUPTED. RECONNECTING IN ${Math.round(retryDelay / 1000)}S...`,
+                    type: 'system',
+                    level: 'WARNING'
+                }])
+
+                reconnectTimer = setTimeout(() => {
+                    retryDelay = Math.min(retryDelay * 2, 30000)
+                    connect()
+                }, retryDelay)
             }
         }
 
-        eventSource.onerror = (err) => {
-            console.error("EventSource failed:", err)
-            setEvents(prev => [...prev.slice(-49), {
-                id: `err-${Date.now()}`,
-                timestamp: new Date().toISOString(),
-                content: 'CONNECTION LOST. ATTEMPTING RECONNECT...',
-                type: 'system',
-                level: 'DANGER'
-            }])
-            eventSource.close()
-        }
+        connect()
 
         return () => {
-            eventSource.close()
+            isDisposed = true
+            if (reconnectTimer) clearTimeout(reconnectTimer)
+            eventSource?.close()
         }
     }, [])
 
-    // Auto-scroll to bottom of terminal
     useEffect(() => {
         if (endOfFeedRef.current) {
             endOfFeedRef.current.scrollIntoView({ behavior: 'smooth' })

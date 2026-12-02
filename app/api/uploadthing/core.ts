@@ -1,102 +1,76 @@
 import { createUploadthing, type FileRouter } from "uploadthing/next";
 import { UploadThingError } from "uploadthing/server";
-import { auth } from "@/lib/auth";
+import { revalidatePath, updateTag } from "next/cache";
+import { CACHE_TAGS } from "@/lib/queries";
+import { getAdminSession } from "@/lib/auth-helpers";
 import prisma from "@/lib/db";
 
 const f = createUploadthing();
 
-// FileRouter for your app, can contain multiple FileRoutes
+async function requireUploadAdmin(req: Request) {
+    let session;
+    try {
+        session = await getAdminSession(req.headers);
+    } catch (e) {
+        console.warn("UploadThing session error:", e);
+        throw new UploadThingError("Authentication failed. Please log in again.");
+    }
+
+    if (!session?.user) {
+        throw new UploadThingError("Unauthorized");
+    }
+
+    return { userId: session.user.id };
+}
+
 export const ourFileRouter = {
-    // CV uploader: accepts PDF and common document formats
     cvUploader: f({
         "application/pdf": { maxFileSize: "8MB", maxFileCount: 1 },
         "application/msword": { maxFileSize: "8MB", maxFileCount: 1 },
         "application/vnd.openxmlformats-officedocument.wordprocessingml.document": { maxFileSize: "8MB", maxFileCount: 1 },
     })
-        .middleware(async ({ req }) => {
-            // This code runs on your server before upload
-            let session;
-            try {
-                session = await auth.api.getSession({
-                    headers: req.headers
-                });
-            } catch (e) {
-                console.warn("UploadThing CV session error:", e);
-                throw new UploadThingError("Authentication failed. Please log in again.");
-            }
-
-            // If you throw, the user will not be able to upload
-            if (!session?.user) throw new UploadThingError("Unauthorized");
-
-            // Whatever is returned here is accessible in onUploadComplete as `metadata`
-            return { userId: session.user.id };
-        })
+        .middleware(async ({ req }) => requireUploadAdmin(req))
         .onUploadComplete(async ({ metadata, file }) => {
-            // Update User profile CV record
+            const fileUrl = file.ufsUrl ?? file.url;
             await prisma.user.update({
                 where: { id: metadata.userId },
-                data: { cvUrl: file.url }
+                data: { cvUrl: fileUrl, cvName: file.name },
             });
 
-            // !!! Whatever is returned here is sent to the clientside `onClientUploadComplete` callback
-            return { uploadedBy: metadata.userId, url: file.url };
+            try {
+                updateTag(CACHE_TAGS.USER);
+                revalidatePath("/");
+            } catch {
+                // Non-request callback context fallback
+            }
+
+            return { uploadedBy: metadata.userId, url: fileUrl, name: file.name };
         }),
 
     imageUploader: f({ image: { maxFileSize: "4MB", maxFileCount: 1 } })
-        .middleware(async ({ req }) => {
-            // This code runs on your server before upload
-            let session;
-            try {
-                session = await auth.api.getSession({
-                    headers: req.headers
-                });
-            } catch (e) {
-                console.warn("UploadThing image session error:", e);
-                throw new UploadThingError("Authentication failed. Please log in again.");
-            }
-
-            // If you throw, the user will not be able to upload
-            if (!session?.user) throw new UploadThingError("Unauthorized");
-
-            // Whatever is returned here is accessible in onUploadComplete as `metadata`
-            return { userId: session.user.id };
-        })
+        .middleware(async ({ req }) => requireUploadAdmin(req))
         .onUploadComplete(async ({ metadata, file }) => {
-            // Update User profile image record
+            const fileUrl = file.ufsUrl ?? file.url;
             await prisma.user.update({
                 where: { id: metadata.userId },
-                data: { image: file.url }
+                data: { image: fileUrl },
             });
 
-            // !!! Whatever is returned here is sent to the clientside `onClientUploadComplete` callback
-            return { uploadedBy: metadata.userId, url: file.url };
+            try {
+                updateTag(CACHE_TAGS.USER);
+                revalidatePath("/");
+            } catch {
+                // Non-request callback context fallback
+            }
+
+            return { uploadedBy: metadata.userId, url: fileUrl };
         }),
 
     projectImageUploader: f({ image: { maxFileSize: "4MB", maxFileCount: 1 } })
-        .middleware(async ({ req }) => {
-            // This code runs on your server before upload
-            let session;
-            try {
-                session = await auth.api.getSession({
-                    headers: req.headers
-                });
-            } catch (e) {
-                console.warn("UploadThing project image session error:", e);
-                throw new UploadThingError("Authentication failed. Please log in again.");
-            }
-
-            // If you throw, the user will not be able to upload
-            if (!session?.user) throw new UploadThingError("Unauthorized");
-
-            // Whatever is returned here is accessible in onUploadComplete as `metadata`
-            return { userId: session.user.id };
-        })
+        .middleware(async ({ req }) => requireUploadAdmin(req))
         .onUploadComplete(async ({ metadata, file }) => {
-            // Do NOT update the user profile image here
-            // This is strictly for project images
-            
-            // !!! Whatever is returned here is sent to the clientside `onClientUploadComplete` callback
-            return { uploadedBy: metadata.userId, url: file.url };
+            const fileUrl = file.ufsUrl ?? file.url;
+            return { uploadedBy: metadata.userId, url: fileUrl };
         }),
 } satisfies FileRouter;
 

@@ -13,20 +13,12 @@ export async function searchAll(query: string): Promise<SearchResult[]> {
     if (!query || query.trim().length === 0) return []
 
     const searchTerm = query.trim()
+    const lowerSearchTerm = searchTerm.toLowerCase()
 
     try {
-        // Execute parallel queries across different models
-        const [projects, experiences, skills] = await Promise.all([
+        const [allProjects, experiences, skills] = await Promise.all([
             prisma.project.findMany({
-                where: {
-                    OR: [
-                        { title: { contains: searchTerm, mode: 'insensitive' } },
-                        { description: { contains: searchTerm, mode: 'insensitive' } },
-                        { tags: { has: searchTerm } }
-                    ]
-                },
-                select: { id: true, title: true },
-                take: 5
+                select: { id: true, title: true, description: true, tags: true },
             }),
             prisma.experience.findMany({
                 where: {
@@ -48,29 +40,36 @@ export async function searchAll(query: string): Promise<SearchResult[]> {
             })
         ])
 
-        // Format and combine results
+        const projects = allProjects
+            .filter(
+                (p) =>
+                    p.title.toLowerCase().includes(lowerSearchTerm) ||
+                    p.description.toLowerCase().includes(lowerSearchTerm) ||
+                    p.tags.some((t) => t.toLowerCase().includes(lowerSearchTerm))
+            )
+            .slice(0, 5)
+
         const results: SearchResult[] = [
             ...projects.map(p => ({
                 id: p.id,
                 title: p.title,
                 type: 'PROJECT' as const,
-                href: `/project/${p.id}` // Use standalone project page route
+                href: `/project/${p.id}`
             })),
             ...experiences.map(e => ({
                 id: e.id,
                 title: `${e.role} at ${e.company}`,
                 type: 'EXPERIENCE' as const,
-                href: '/#experience' // Anchor link to homepage experience section
+                href: '/#experience'
             })),
             ...skills.map(s => ({
                 id: s.id,
                 title: s.name,
                 type: 'SKILL' as const,
-                href: '/#stack' // Anchor link to homepage stack section
+                href: '/#stack'
             }))
         ]
 
-        // Sort combined results alphabetically as a simple secondary sort
         return results.sort((a, b) => a.title.localeCompare(b.title)).slice(0, 10)
 
     } catch (error) {

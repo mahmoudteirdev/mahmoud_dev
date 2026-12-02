@@ -82,9 +82,18 @@ export const Projects = ({ projects }: { projects: any[] }) => {
 
                     {projects.length === 0 && (
                         <div className="border-4 border-black border-dashed p-20 text-center bg-white neo-shadow">
-                            <p className="text-2xl font-bold uppercase opacity-50 italic">// NO_FEATURED_PROJECTS_INITIATED</p>
+                            <p className="text-2xl font-bold uppercase opacity-50 italic">{"// NO_FEATURED_PROJECTS_INITIATED"}</p>
                         </div>
                     )}
+                </div>
+
+                <div className="mt-20 flex justify-center">
+                    <Link
+                        href="/projects"
+                        className="bg-black text-neon border-4 border-black px-10 py-4 text-lg font-extrabold uppercase neo-shadow hover:bg-neon hover:text-black transition-all"
+                    >
+                        View_All_Projects
+                    </Link>
                 </div>
             </div>
         </section>

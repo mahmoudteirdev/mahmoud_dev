@@ -35,13 +35,13 @@ export default function Navbar({
                 {/* Desktop Navigation */}
                 <nav className="hidden md:flex items-center gap-8 bg-black text-white px-8 py-3 border-4 border-black">
                     {['Work', 'Stack', 'Bio', 'Contact'].map((item) => (
-                        <a
+                        <Link
                             key={item}
-                            href={`#${item.toLowerCase()}`}
+                            href={`/#${item.toLowerCase()}`}
                             className="text-sm font-bold uppercase hover:text-neon transition-colors"
                         >
                             {item}
-                        </a>
+                        </Link>
                     ))}
                     <button
                         onClick={() => window.dispatchEvent(new Event('open-command-palette'))}
@@ -55,9 +55,7 @@ export default function Navbar({
                 <div className="hidden md:flex items-center gap-4">
                     {cvUrl ? (
                         <a
-                            href={cvUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
+                            href="/api/download-cv"
                             className="bg-white border-4 border-black px-6 py-2 font-bold uppercase neo-shadow-sm hover:translate-y-1 hover:shadow-none transition-all flex items-center gap-2"
                         >
                             Download_CV <Download size={16} />
@@ -84,22 +82,20 @@ export default function Navbar({
                             Search OS <Search size={20} className="stroke-[3]" />
                         </button>
                         {['Work', 'Stack', 'Bio', 'Contact'].map((item) => (
-                            <a
+                            <Link
                                 key={item}
-                                href={`#${item.toLowerCase()}`}
+                                href={`/#${item.toLowerCase()}`}
                                 onClick={() => setIsMobileMenuOpen(false)}
                                 className="text-lg font-bold uppercase hover:text-neon transition-colors"
                             >
                                 {item}
-                            </a>
+                            </Link>
                         ))}
                     </nav>
                     <div className="p-4 bg-neon flex justify-center">
                         {cvUrl ? (
                             <a
-                                href={cvUrl}
-                                target="_blank"
-                                rel="noopener noreferrer"
+                                href="/api/download-cv"
                                 className="bg-white border-4 border-black px-6 py-3 font-bold uppercase neo-shadow-sm active:translate-y-1 active:shadow-none transition-all flex items-center justify-center gap-2 w-full"
                             >
                                 Download_CV <Download size={16} />

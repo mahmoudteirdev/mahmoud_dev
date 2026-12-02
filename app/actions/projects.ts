@@ -1,27 +1,14 @@
 "use server"
 
 import prisma from "@/lib/db"
-import { revalidatePath, revalidateTag } from "next/cache"
+import { revalidatePath, updateTag } from "next/cache"
 import { CACHE_TAGS } from "@/lib/queries"
-import { auth } from "@/lib/auth"
-import { headers } from "next/headers"
+import { requireAdmin } from "@/lib/auth-helpers"
 import { projectSchema } from "@/lib/validations/project"
-
-// Helper function to check auth
-async function requireAuth() {
-    const session = await auth.api.getSession({
-        headers: await headers()
-    })
-
-    if (!session) {
-        throw new Error("Unauthorized")
-    }
-    return session
-}
 
 export async function createProject(data: FormData) {
     try {
-        await requireAuth()
+        await requireAdmin()
 
         const tagsString = data.get("tags") as string
         const parsed = projectSchema.safeParse({
@@ -53,18 +40,19 @@ export async function createProject(data: FormData) {
 
         revalidatePath("/projects")
         revalidatePath("/")
-        // @ts-ignore - Next.js types mismatch
-        revalidateTag(CACHE_TAGS.PROJECTS)
+        revalidatePath("/admin/projects")
+        revalidatePath("/admin/dashboard")
+        updateTag(CACHE_TAGS.PROJECTS)
         return { success: true, project }
     } catch (error) {
         console.error("Failed to create project:", error)
-        return { success: false, error: "Failed to create project" }
+        return { success: false, error: error instanceof Error ? error.message : "Failed to create project" }
     }
 }
 
 export async function updateProject(id: string, data: FormData) {
     try {
-        await requireAuth()
+        await requireAdmin()
 
         const tagsString = data.get("tags") as string
         const parsed = projectSchema.safeParse({
@@ -96,20 +84,21 @@ export async function updateProject(id: string, data: FormData) {
         })
 
         revalidatePath("/projects")
+        revalidatePath(`/project/${id}`)
         revalidatePath("/")
-        revalidatePath(`/admin/dashboard`)
-        // @ts-ignore - Next.js types mismatch
-        revalidateTag(CACHE_TAGS.PROJECTS)
+        revalidatePath("/admin/projects")
+        revalidatePath("/admin/dashboard")
+        updateTag(CACHE_TAGS.PROJECTS)
         return { success: true, project }
     } catch (error) {
         console.error("Failed to update project:", error)
-        return { success: false, error: "Failed to update project" }
+        return { success: false, error: error instanceof Error ? error.message : "Failed to update project" }
     }
 }
 
 export async function deleteProject(id: string) {
     try {
-        await requireAuth()
+        await requireAdmin()
 
         const project = await prisma.project.delete({
             where: { id }
@@ -125,12 +114,12 @@ export async function deleteProject(id: string) {
 
         revalidatePath("/projects")
         revalidatePath("/")
-        revalidatePath(`/admin/dashboard`)
-        // @ts-ignore - Next.js types mismatch
-        revalidateTag(CACHE_TAGS.PROJECTS)
+        revalidatePath("/admin/projects")
+        revalidatePath("/admin/dashboard")
+        updateTag(CACHE_TAGS.PROJECTS)
         return { success: true }
     } catch (error) {
         console.error("Failed to delete project:", error)
-        return { success: false, error: "Failed to delete project" }
+        return { success: false, error: error instanceof Error ? error.message : "Failed to delete project" }
     }
 }

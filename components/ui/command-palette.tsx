@@ -21,15 +21,27 @@ export function CommandPalette() {
     const router = useRouter()
     const inputRef = useRef<HTMLInputElement>(null)
 
+    const closePalette = () => {
+        setIsOpen(false)
+        setQuery('')
+        setResults([])
+    }
+
     // Keyboard shortcut (CMD+K or CTRL+K) and Custom Event Listener
     useEffect(() => {
         const handleKeyDown = (e: KeyboardEvent) => {
             if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
                 e.preventDefault()
-                setIsOpen((open) => !open)
+                setIsOpen((open) => {
+                    if (open) {
+                        setQuery('')
+                        setResults([])
+                    }
+                    return !open
+                })
             }
             if (e.key === 'Escape') {
-                setIsOpen(false)
+                closePalette()
             }
         }
 
@@ -48,23 +60,19 @@ export function CommandPalette() {
     useEffect(() => {
         if (isOpen) {
             document.body.style.overflow = 'hidden'
-            // Prevent scrolling on background when modal is open
             setTimeout(() => inputRef.current?.focus(), 100)
         } else {
             document.body.style.overflow = 'unset'
-            setQuery('')
-            setResults([])
         }
     }, [isOpen])
 
     // Handle Search with Debouncing
     useEffect(() => {
-        const timeoutId = setTimeout(() => {
-            if (query.trim().length === 0) {
-                setResults([])
-                return
-            }
+        if (query.trim().length === 0) {
+            return
+        }
 
+        const timeoutId = setTimeout(() => {
             startTransition(async () => {
                 try {
                     const data = await searchAll(query)
@@ -80,7 +88,7 @@ export function CommandPalette() {
     }, [query])
 
     const handleSelect = (href: string) => {
-        setIsOpen(false)
+        closePalette()
         router.push(href)
     }
 
@@ -101,11 +109,17 @@ export function CommandPalette() {
                         placeholder="SEARCH PROJECTS, SKILLS, EXPERIENCE... (CMD+K)"
                         className="w-full bg-transparent border-none outline-none text-xl md:text-2xl font-black uppercase tracking-tight placeholder:opacity-40"
                         value={query}
-                        onChange={(e) => setQuery(e.target.value)}
+                        onChange={(e) => {
+                            const val = e.target.value
+                            setQuery(val)
+                            if (val.trim().length === 0) {
+                                setResults([])
+                            }
+                        }}
                     />
                     {isPending && <Loader2 size={24} className="animate-spin ml-4 text-black stroke-[3]" />}
                     <button
-                        onClick={() => setIsOpen(false)}
+                        onClick={closePalette}
                         className="ml-4 p-2 bg-black text-[#adff2f] hover:bg-white hover:text-black border-2 border-black transition-colors"
                     >
                         <X size={24} className="stroke-[3]" />
@@ -116,7 +130,7 @@ export function CommandPalette() {
                 <div className="overflow-y-auto w-full">
                     {query.trim().length > 0 && results.length === 0 && !isPending && (
                         <div className="p-8 text-center text-lg font-bold uppercase opacity-60">
-                            NO_RECORDS_FOUND_FOR_QUERY: '{query}'
+                            NO_RECORDS_FOUND_FOR_QUERY: &apos;{query}&apos;
                         </div>
                     )}
 
@@ -165,7 +179,7 @@ export function CommandPalette() {
             {/* Click Outside to Close overlay functionality */}
             <div
                 className="absolute inset-0 -z-10 bg-transparent"
-                onClick={() => setIsOpen(false)}
+                onClick={closePalette}
                 aria-label="Close modal"
             />
         </div>

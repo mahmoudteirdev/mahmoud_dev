@@ -38,15 +38,18 @@ function ExperienceForm({
     const handleSubmit = (formData: FormData) => {
         startTransition(async () => {
             try {
-                if (isEditing) {
-                    await updateExperience(experience.id, formData)
-                    showToast('EXPERIENCE_UPDATED', 'success')
-                } else {
-                    await createExperience(formData)
-                    showToast('EXPERIENCE_CREATED', 'success')
+                const result = isEditing
+                    ? await updateExperience(experience.id, formData)
+                    : await createExperience(formData)
+
+                if (!result?.success) {
+                    showToast((result?.error || 'FAILED_TO_SAVE_EXPERIENCE').toUpperCase(), 'error')
+                    return
                 }
+
+                showToast(isEditing ? 'EXPERIENCE_UPDATED' : 'EXPERIENCE_CREATED', 'success')
                 onClose()
-            } catch (e) {
+            } catch {
                 showToast('FAILED_TO_SAVE_EXPERIENCE', 'error')
             }
         })
@@ -180,9 +183,13 @@ export default function ExperienceManager({ experiences }: { experiences: Experi
         startTransition(async () => {
             removeOptimisticExperience(confirmDelete.id)
             try {
-                await deleteExperience(confirmDelete.id)
-                showToast('EXPERIENCE_DELETED', 'success')
-            } catch (e) {
+                const result = await deleteExperience(confirmDelete.id)
+                if (!result?.success) {
+                    showToast((result?.error || 'FAILED_TO_DELETE').toUpperCase(), 'error')
+                } else {
+                    showToast('EXPERIENCE_DELETED', 'success')
+                }
+            } catch {
                 showToast('FAILED_TO_DELETE', 'error')
             }
             setConfirmDelete(null)

@@ -57,11 +57,12 @@ function ProjectForm({
                 files: [file],
             })
             if (res) {
-                setImageUrl(res.url)
+                setImageUrl(res.ufsUrl ?? res.url)
                 showToast('IMAGE_UPLOADED', 'success')
             }
-        } catch (error: any) {
-            showToast(`UPLOAD_FAILED: ${error.message.toUpperCase()}`, 'error')
+        } catch (error: unknown) {
+            const msg = error instanceof Error ? error.message : 'UPLOAD_ERROR'
+            showToast(`UPLOAD_FAILED: ${msg.toUpperCase()}`, 'error')
         } finally {
             setIsUploading(false)
         }
@@ -70,15 +71,18 @@ function ProjectForm({
     const handleSubmit = (formData: FormData) => {
         startTransition(async () => {
             try {
-                if (isEditing) {
-                    await updateProject(project.id, formData)
-                    showToast('PROJECT_UPDATED', 'success')
-                } else {
-                    await createProject(formData)
-                    showToast('PROJECT_CREATED', 'success')
+                const result = isEditing
+                    ? await updateProject(project.id, formData)
+                    : await createProject(formData)
+
+                if (!result?.success) {
+                    showToast((result?.error || 'FAILED_TO_SAVE_PROJECT').toUpperCase(), 'error')
+                    return
                 }
+
+                showToast(isEditing ? 'PROJECT_UPDATED' : 'PROJECT_CREATED', 'success')
                 onClose()
-            } catch (e) {
+            } catch {
                 showToast('FAILED_TO_SAVE_PROJECT', 'error')
             }
         })
@@ -266,9 +270,13 @@ export default function ProjectsManager({ projects }: { projects: Project[] }) {
         startTransition(async () => {
             removeOptimisticProject(confirmDelete.id)
             try {
-                await deleteProject(confirmDelete.id)
-                showToast('PROJECT_DELETED', 'success')
-            } catch (e) {
+                const result = await deleteProject(confirmDelete.id)
+                if (!result?.success) {
+                    showToast((result?.error || 'FAILED_TO_DELETE').toUpperCase(), 'error')
+                } else {
+                    showToast('PROJECT_DELETED', 'success')
+                }
+            } catch {
                 showToast('FAILED_TO_DELETE', 'error')
             }
             setConfirmDelete(null)
@@ -321,7 +329,7 @@ export default function ProjectsManager({ projects }: { projects: Project[] }) {
             />
 
             <div className="space-y-4">
-                {projects.map((project) => (
+                {optimisticProjects.map((project) => (
                     <div
                         key={project.id}
                         className="bg-white border-2 border-black p-4 md:p-6 flex flex-col md:flex-row items-start justify-between gap-4 hover:bg-brutal-bg transition-colors"
@@ -380,7 +388,7 @@ export default function ProjectsManager({ projects }: { projects: Project[] }) {
                     </div>
                 ))}
 
-                {projects.length === 0 && (
+                {optimisticProjects.length === 0 && (
                     <div className="bg-white border-2 border-black border-dashed p-12 text-center">
                         <p className="font-mono text-sm uppercase opacity-50">No projects yet</p>
                     </div>

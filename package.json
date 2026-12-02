@@ -6,7 +6,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint",
+    "lint": "eslint app components lib tests e2e",
     "test": "vitest run",
     "test:watch": "vitest",
     "db:seed": "npx tsx prisma/seed.ts",

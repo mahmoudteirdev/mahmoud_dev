@@ -3,8 +3,7 @@
         "collect": {
             "url": [
                 "http://localhost:3000/",
-                "http://localhost:3000/projects",
-                "http://localhost:3000/skills"
+                "http://localhost:3000/projects"
             ],
             "startServerCommand": "npm run start",
             "numberOfRuns": 3

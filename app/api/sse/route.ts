@@ -1,76 +1,108 @@
-import { NextRequest } from 'next/server'
+import { NextRequest, NextResponse } from 'next/server'
 import prisma from '@/lib/db'
+import { getAdminSession } from '@/lib/auth-helpers'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
 
+const MAX_STREAM_DURATION_MS = 25000
+
 export async function GET(req: NextRequest) {
+    const session = await getAdminSession(req.headers)
+    if (!session) {
+        return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+    }
+
     let active = true
+    let interval: ReturnType<typeof setInterval> | null = null
+    let timeoutHandle: ReturnType<typeof setTimeout> | null = null
+
+    const cleanup = () => {
+        active = false
+        if (interval) {
+            clearInterval(interval)
+            interval = null
+        }
+        if (timeoutHandle) {
+            clearTimeout(timeoutHandle)
+            timeoutHandle = null
+        }
+    }
 
     const stream = new ReadableStream({
         async start(controller) {
             const encoder = new TextEncoder()
 
+            const send = (payload: unknown) => {
+                if (!active) return
+                try {
+                    controller.enqueue(encoder.encode(`data: ${JSON.stringify(payload)}\n\n`))
+                } catch {
+                    cleanup()
+                }
+            }
+
             // Send initial connection heartbeat
-            controller.enqueue(encoder.encode(`data: ${JSON.stringify({ type: 'connected', message: 'SSE Connection Established' })}\n\n`))
+            send({ type: 'connected', message: 'SSE Connection Established' })
 
             // Keep track of the latest log timestamp we've sent
             let lastTimestamp = new Date()
 
             // Poll the database every 3 seconds for new logs
-            const interval = setInterval(async () => {
+            interval = setInterval(async () => {
                 if (!active) {
-                    clearInterval(interval)
+                    cleanup()
                     return
                 }
 
                 try {
-                    // Fetch logs that occurred after our last check
                     const newLogs = await prisma.securityLog.findMany({
                         where: {
                             timestamp: {
-                                gt: lastTimestamp
-                            }
+                                gt: lastTimestamp,
+                            },
                         },
                         orderBy: {
-                            timestamp: 'asc'
-                        }
+                            timestamp: 'asc',
+                        },
                     })
 
                     if (newLogs.length > 0) {
                         lastTimestamp = newLogs[newLogs.length - 1].timestamp
-
-                        // Send each new log as an SSE event
-                        newLogs.forEach(log => {
-                            const data = JSON.stringify({ type: 'log', data: log })
-                            controller.enqueue(encoder.encode(`data: ${data}\n\n`))
+                        newLogs.forEach((log) => {
+                            send({ type: 'log', data: log })
                         })
                     } else {
-                        // Send a heartbeat to keep connection alive
-                        controller.enqueue(encoder.encode(`data: ${JSON.stringify({ type: 'heartbeat', timestamp: new Date().toISOString() })}\n\n`))
+                        send({ type: 'heartbeat', timestamp: new Date().toISOString() })
                     }
                 } catch (error) {
                     console.error('SSE Polling Error:', error)
                 }
             }, 3000)
 
-            // Cleanup when the stream is cancelled by the client
-            req.signal.addEventListener('abort', () => {
-                active = false
-                clearInterval(interval)
-            })
+            // Close cleanly before Vercel serverless function timeout so EventSource reconnects seamlessly
+            timeoutHandle = setTimeout(() => {
+                cleanup()
+                try {
+                    controller.close()
+                } catch {
+                    // Already closed
+                }
+            }, MAX_STREAM_DURATION_MS)
+
+            req.signal.addEventListener('abort', cleanup)
         },
         cancel() {
-            active = false
-        }
+            cleanup()
+        },
     })
 
     return new Response(stream, {
         headers: {
             'Content-Type': 'text/event-stream',
             'Cache-Control': 'no-cache, no-transform',
-            'Connection': 'keep-alive',
-            'X-Accel-Buffering': 'no' // Prevent Nginx from buffering
-        }
+            Connection: 'keep-alive',
+            'X-Accel-Buffering': 'no',
+        },
     })
 }

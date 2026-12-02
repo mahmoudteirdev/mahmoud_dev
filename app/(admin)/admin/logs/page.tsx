@@ -60,7 +60,7 @@ export default async function AdminLogsPage() {
                         <div className="flex flex-col gap-2 relative z-10">
                             <h1 className="text-4xl md:text-7xl font-black uppercase tracking-tighter italic flex items-center gap-4">
                                 <Terminal className="w-10 h-10 md:w-16 md:h-16 stroke-[4]" />
-                                //_SYSTEM_LOGS
+                                {"//_SYSTEM_LOGS"}
                             </h1>
                             <div className="p-2 bg-black text-[#adff2f] inline-block self-start font-bold text-xs uppercase tracking-[0.2em]">
                                 LIVE_FEED // {logs.length} ENTRIES
