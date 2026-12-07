@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation'
 import { motion, Variants } from 'framer-motion'
 import { ArrowRight, Key, Terminal, AlertCircle, CheckCircle2 } from 'lucide-react'
 import Link from 'next/link'
+import pkg from '@/package.json'
 
 export default function AdminRecoveryPage() {
     const router = useRouter()
@@ -83,9 +84,9 @@ export default function AdminRecoveryPage() {
                 className="absolute bottom-40 right-10 w-[300px] h-3 bg-black -skew-x-[45deg] -z-10"
             />
 
-            {/* ERROR_CODE / Header Info */}
+            {/* Header Info */}
             <div className="absolute top-10 right-10 border-4 border-black p-4 bg-white shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] uppercase font-extrabold text-xs hidden md:block">
-                ERROR_CODE: 0xRECOVERY
+                PROTOCOL: PASSWORD_RESET
             </div>
 
             <motion.main
@@ -173,18 +174,18 @@ export default function AdminRecoveryPage() {
                         </form>
                     )}
 
-                    <motion.div variants={itemVariants} className="mt-16 pt-8 border-t-4 border-black flex flex-wrap gap-8 opacity-40">
+                    <motion.div variants={itemVariants} className="mt-16 pt-8 border-t-4 border-black flex flex-wrap gap-8 opacity-60">
                         <div className="text-[10px] font-bold uppercase text-left">
                             <span className="block text-gray-500 mb-1">Status</span>
-                            {success ? 'Payload_Delivered' : 'Awaiting_Input'}
+                            {success ? 'Reset_Email_Sent' : 'Ready'}
                         </div>
                         <div className="text-[10px] font-bold uppercase text-left">
-                            <span className="block text-gray-500 mb-1">Security</span>
-                            Level_4_Encrypted
+                            <span className="block text-gray-500 mb-1">Delivery</span>
+                            Resend_Email
                         </div>
                         <div className="text-[10px] font-bold uppercase text-left">
-                            <span className="block text-gray-500 mb-1">Uptime</span>
-                            99.999%
+                            <span className="block text-gray-500 mb-1">Token_TTL</span>
+                            24_Hours
                         </div>
                     </motion.div>
                 </div>
@@ -195,7 +196,7 @@ export default function AdminRecoveryPage() {
                         MAHMOUD.DEV_OS
                     </div>
                     <div>
-                        V2.0.4_BUILD
+                        VERSION: {pkg.version}
                     </div>
                 </motion.div>
             </motion.main>

@@ -42,13 +42,29 @@ export async function GET(req: NextRequest) {
                 }
             }
 
-            // Send initial connection heartbeat
-            send({ type: 'connected', message: 'SSE Connection Established' })
+            send({ type: 'connected', message: 'SSE_STREAM_ACTIVE // AUTH_VERIFIED' })
 
-            // Keep track of the latest log timestamp we've sent
             let lastTimestamp = new Date()
 
-            // Poll the database every 3 seconds for new logs
+            // Emit the latest 15 real audit log entries on initial connect
+            try {
+                const recentLogs = await prisma.securityLog.findMany({
+                    orderBy: { timestamp: 'desc' },
+                    take: 15,
+                })
+
+                if (recentLogs.length > 0) {
+                    const chronological = [...recentLogs].reverse()
+                    lastTimestamp = chronological[chronological.length - 1].timestamp
+                    for (const log of chronological) {
+                        send({ type: 'log', data: log })
+                    }
+                }
+            } catch (error) {
+                console.error('SSE initial log fetch error:', error)
+            }
+
+            // Poll PostgreSQL every 3 seconds for new audit logs
             interval = setInterval(async () => {
                 if (!active) {
                     cleanup()
@@ -69,9 +85,9 @@ export async function GET(req: NextRequest) {
 
                     if (newLogs.length > 0) {
                         lastTimestamp = newLogs[newLogs.length - 1].timestamp
-                        newLogs.forEach((log) => {
+                        for (const log of newLogs) {
                             send({ type: 'log', data: log })
-                        })
+                        }
                     } else {
                         send({ type: 'heartbeat', timestamp: new Date().toISOString() })
                     }
@@ -80,8 +96,9 @@ export async function GET(req: NextRequest) {
                 }
             }, 3000)
 
-            // Close cleanly before Vercel serverless function timeout so EventSource reconnects seamlessly
+            // Rotate cleanly before Vercel serverless function timeout so client reconnects seamlessly
             timeoutHandle = setTimeout(() => {
+                send({ type: 'cycle' })
                 cleanup()
                 try {
                     controller.close()

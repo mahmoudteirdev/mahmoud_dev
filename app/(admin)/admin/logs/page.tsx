@@ -74,11 +74,11 @@ export default async function AdminLogsPage() {
                     <div className="border-b-4 border-black bg-black p-4 flex items-center justify-between text-white">
                         <div className="flex items-center gap-2 md:gap-4">
                             <Activity className="text-[#adff2f] animate-pulse" size={20} />
-                            <span className="font-black uppercase tracking-widest text-xs md:text-sm">active_surveillance_protocol</span>
+                            <span className="font-black uppercase tracking-widest text-xs md:text-sm">SECURITY_AUDIT_LOG</span>
                         </div>
-                        <div className="hidden md:flex items-center gap-6 text-[10px] font-bold uppercase tracking-widest text-gray-500">
-                            <span>Status: Nominal</span>
-                            <span>Buffer: 50_Entries</span>
+                        <div className="hidden md:flex items-center gap-6 text-[10px] font-bold uppercase tracking-widest text-gray-400">
+                            <span>SHOWING: {logs.length} ENTRIES</span>
+                            <span>QUERY_LIMIT: 50</span>
                         </div>
                     </div>
 
@@ -107,14 +107,9 @@ export default async function AdminLogsPage() {
 
                                     {/* Status Badge */}
                                     <div className="shrink-0 flex items-center gap-3">
-                                        <div className="flex flex-col items-end">
-                                            <span className="text-[10px] font-black uppercase text-gray-400 tracking-widest mb-1">NODE_SYNC</span>
-                                            <div className="flex gap-1">
-                                                {[...Array(4)].map((_, i) => (
-                                                    <div key={i} className={`w-3 h-1 ${log.level === 'DANGER' ? 'bg-[#ff4d4d]' : 'bg-[#adff2f]'}`} />
-                                                ))}
-                                            </div>
-                                        </div>
+                                        <span className="text-[10px] font-black uppercase text-gray-500 tracking-widest">
+                                            LEVEL: {log.level}
+                                        </span>
                                         <ShieldAlert className={log.level === 'DANGER' ? 'text-[#ff4d4d]' : 'text-[#adff2f]'} size={24} />
                                     </div>
                                 </div>

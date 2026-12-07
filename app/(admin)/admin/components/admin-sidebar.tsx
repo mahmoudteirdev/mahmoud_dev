@@ -20,6 +20,7 @@ import {
 import { signOut } from '@/lib/auth-client'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Link2 } from 'lucide-react'
+import pkg from '@/package.json'
 
 const navItems = [
     { label: 'Dashboard', href: '/admin/dashboard', icon: LayoutDashboard },
@@ -128,7 +129,7 @@ export default function AdminSidebar({ user }: { user: any }) {
                                     {user?.name?.split(' ')[0] || 'ADMIN'}
                                 </p>
                                 <p className="font-mono text-[9px] font-bold text-gray-500 uppercase truncate">
-                                    Admin_Level_1
+                                    ROLE: {String(user?.role || 'ADMIN').toUpperCase()}
                                 </p>
                             </div>
                         </div>
@@ -143,7 +144,7 @@ export default function AdminSidebar({ user }: { user: any }) {
                     </button>
 
                     <div className="mt-4 text-[8px] font-bold text-gray-600 uppercase text-center tracking-widest">
-                        Build: 1.0.6 // OS: PORTFOLIO_CMD
+                        v{pkg.version} {"//"} PORTFOLIO_CMS
                     </div>
                 </div>
             </aside>

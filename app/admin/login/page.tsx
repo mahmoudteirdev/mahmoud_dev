@@ -6,6 +6,7 @@ import { signIn } from '@/lib/auth-client'
 import { useRouter } from 'next/navigation'
 import { motion, Variants } from 'framer-motion'
 import { ArrowRight, Key, User, Terminal, AlertCircle } from 'lucide-react'
+import pkg from '@/package.json'
 
 export default function AdminLoginPage() {
     const router = useRouter()
@@ -226,18 +227,18 @@ export default function AdminLoginPage() {
                         </div>
                     </form>
 
-                    <motion.div variants={itemVariants} className="mt-16 pt-8 border-t-4 border-black flex flex-wrap gap-8 opacity-40">
+                    <motion.div variants={itemVariants} className="mt-16 pt-8 border-t-4 border-black flex flex-wrap gap-8 opacity-60">
                         <div className="text-[10px] font-bold uppercase">
-                            <span className="block text-gray-500 mb-1">Status</span>
-                            Awaiting_Input
+                            <span className="block text-gray-500 mb-1">Auth</span>
+                            Better_Auth (RBAC)
                         </div>
                         <div className="text-[10px] font-bold uppercase">
-                            <span className="block text-gray-500 mb-1">Channel</span>
-                            Encrypted_HTTPS
+                            <span className="block text-gray-500 mb-1">Methods</span>
+                            Password + Magic_Link
                         </div>
                         <div className="text-[10px] font-bold uppercase">
-                            <span className="block text-gray-500 mb-1">Integrity</span>
-                            Verified_Node
+                            <span className="block text-gray-500 mb-1">Public_SignUp</span>
+                            Disabled
                         </div>
                     </motion.div>
                 </div>
@@ -248,7 +249,7 @@ export default function AdminLoginPage() {
                         MAHMOUD.DEV_ADMIN_OS
                     </div>
                     <div>
-                        BUILD_VERSION: 1.0.6
+                        VERSION: {pkg.version}
                     </div>
                 </motion.div>
             </motion.main>
