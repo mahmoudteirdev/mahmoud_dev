@@ -70,11 +70,122 @@ mahmoud_dev/
 └── middleware.ts               # Cookie check redirecting unauthenticated /admin/* requests
 ```
 
-## 4. Caching & Revalidation Strategy
+## 4. Architecture & Data-Flow Diagrams
+
+### System Architecture
+```mermaid
+flowchart LR
+  Client["Public Visitor / Admin"] -->|"HTTP Requests"| Next["Next.js 16 App Router"]
+  Next -->|"Edge Guard (/admin/*)"| Middleware["middleware.ts"]
+  Middleware -->|"Session Cookie Present"| AdminGuard["getAdminSession() / requireAdmin()"]
+
+  Next -->|"Public Reads (unstable_cache)"| Cache["lib/queries.ts"]
+  AdminGuard -->|"CRUD + updateTag()"| Actions["app/actions/* (Zod Validated)"]
+  Cache --> DB[("Neon PostgreSQL")]
+  Actions --> DB
+
+  Next -->|"POST /api/auth/*"| Auth["Better Auth + Rate Limit"]
+  Auth --> DB
+  Auth -->|"Magic Link / Reset"| Resend["Resend"]
+  Actions -->|"Contact Email"| Resend
+  AdminGuard -->|"Media / CV"| UploadThing["UploadThing v7"]
+  AdminGuard -->|"GET /api/sse"| SSE["SSE SecurityLog Stream"]
+  Next -->|"Rate Limiting"| Upstash[("Upstash Redis")]
+```
+
+### Admin Authentication & Audit Flow
+```mermaid
+sequenceDiagram
+  participant U as Admin User
+  participant M as middleware.ts
+  participant L as AdminLayout / Server Action
+  participant A as Better Auth + RBAC
+  participant D as Neon DB (SecurityLog)
+
+  U->>M: Request /admin/projects or mutation
+  M->>M: Check better-auth.session_token cookie
+  alt Missing cookie
+    M-->>U: Redirect to /admin/login
+  else Cookie present
+    M->>L: Forward request
+    L->>A: requireAdmin() / getAdminSession()
+    A->>D: Validate session & verify role == ADMIN
+    alt Unauthorized / VIEWER
+      A-->>U: Redirect or 401/Forbidden
+    else Verified ADMIN
+      L->>D: Execute mutation + updateTag()
+      L->>D: Write SecurityLog entry
+      L-->>U: Updated UI + SSE Live Feed event
+    end
+  end
+```
+
+### Database Schema (ER Diagram)
+```mermaid
+erDiagram
+  User ||--o{ Session : has
+  User ||--o{ Account : has
+  User {
+    string id PK
+    string email UK
+    string name
+    string role
+    string cvUrl
+    string cvName
+    string bio
+  }
+  Session {
+    string id PK
+    string token UK
+    string userId FK
+    datetime expiresAt
+  }
+  Account {
+    string id PK
+    string providerId
+    string userId FK
+  }
+  Project {
+    string id PK
+    string title
+    boolean featured
+    string[] tags
+    int order
+  }
+  Experience {
+    string id PK
+    string company
+    string role
+    boolean current
+    datetime startDate
+    datetime endDate
+  }
+  Skill {
+    string id PK
+    string name UK
+    string category
+    int order
+  }
+  SiteSettings {
+    string id PK
+    string heroTitle
+    string marqueeText
+    string[] aboutSkills
+  }
+  SecurityLog {
+    string id PK
+    string event
+    string level
+    string details
+    datetime timestamp
+  }
+```
+
+## 5. Caching & Revalidation Strategy
 - Public reads use `unstable_cache` in `lib/queries.ts` tagged by `CACHE_TAGS` (`skills`, `projects`, `experiences`, `user`, `site-settings`).
 - Every CMS Server Action and UploadThing upload completion calls `updateTag(...)` alongside `revalidatePath(...)` for immediate read-your-own-writes consistency.
 
-## 5. Security Architecture
+## 6. Security Architecture
 - **RBAC:** `middleware.ts` checks session cookie presence at the edge; `app/(admin)/admin/layout.tsx`, all mutating Server Actions, UploadThing middleware, and `/api/sse` enforce `getAdminSession()` / `requireAdmin()` (`role === "ADMIN"` or configured `ADMIN_EMAIL`).
 - **Closed Sign-Up:** `disableSignUp: true` is enforced on both password and magic-link auth providers.
 - **SSRF & XSS Prevention:** `/api/download-cv` reads `cvUrl` directly from Prisma and restricts hosts to `utfs.io` / `*.ufs.sh`; project/settings Zod schemas restrict URLs to `http:` / `https:`; email templates escape all interpolated values.

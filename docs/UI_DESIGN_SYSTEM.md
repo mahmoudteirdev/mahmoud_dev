@@ -32,7 +32,7 @@
 - Custom brutalist Toast (`BrutalistToast`), Confirmation Modal (`BrutalistConfirm`), Command Palette (`CMD+K`), and Intercepting Project Modal (`@modal/(.)project/[id]`).
 
 ## 5. Tailwind CSS v4 `@theme` Configuration
-Defined in [app/globals.css](file:///g:/Coding/mahmoud-dev/app/globals.css):
+Defined in [app/globals.css](../app/globals.css):
 
 ```css
 @import "tailwindcss";

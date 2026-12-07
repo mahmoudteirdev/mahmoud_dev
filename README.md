@@ -19,11 +19,12 @@
 
 <p align="center">
   <a href="#about-the-project">About</a> •
+  <a href="#visual-preview-">Preview</a> •
+  <a href="#system-architecture-">Architecture</a> •
   <a href="#tools--tech-stack">Tech Stack</a> •
-  <a href="#routes--features">Routes & Features</a> •
+  <a href="#routes--features">Routes</a> •
   <a href="#security--architecture">Security</a> •
-  <a href="#getting-started">Getting Started</a> •
-  <a href="#documentation">Docs</a>
+  <a href="#getting-started">Getting Started</a>
 </p>
 
 ---
@@ -52,6 +53,41 @@ key_capabilities:
   - Parallel & Intercepting project detail modal (`@modal/(.)project/[id]`) + `/projects` archive
   - Command Palette (`CMD+K` / `CTRL+K`) global search across projects, skills, and timeline
   - Authenticated SSE live security audit feed (`/api/sse`) in Admin Dashboard
+```
+
+---
+
+## Visual Preview 📸
+
+| Desktop Hero | Projects Archive (`/projects`) |
+| :---: | :---: |
+| <img src="docs/screenshots/home-hero.png" alt="Desktop Hero Section" width="100%" /> | <img src="docs/screenshots/projects-archive.png" alt="Projects Archive Grid" width="100%" /> |
+
+| Admin Login (`/admin/login`) | Mobile Responsive (`390×844`) |
+| :---: | :---: |
+| <img src="docs/screenshots/admin-login.png" alt="Admin Login Page" width="100%" /> | <img src="docs/screenshots/mobile-home.png" alt="Mobile Responsive View" width="260" /> |
+
+---
+
+## System Architecture 🗺️
+
+```mermaid
+flowchart LR
+  Visitor["Visitor / Browser"] -->|"GET /, /projects, /project/id"| NextApp["Next.js 16 App Router"]
+  Admin["Admin Browser"] -->|"Cookie Check"| MW["middleware.ts"]
+  MW -->|"Authorized Session"| AdminLayout["Admin Layout + requireAdmin()"]
+
+  NextApp -->|"unstable_cache + updateTag()"| Queries["lib/queries.ts"]
+  Queries --> Prisma["Prisma 7 + Neon Adapter"]
+  AdminLayout -->|"Server Actions"| Actions["app/actions/* (Zod + RBAC)"]
+  Actions --> Prisma
+  Actions -->|"Audit Trail"| SecLog["SecurityLog Table"]
+
+  Prisma --> Neon[("Neon PostgreSQL")]
+  AdminLayout -->|"EventSource /api/sse"| SecLog
+  AdminLayout -->|"UploadThing"| UT["UploadThing Storage"]
+  NextApp -->|"Contact & Auth Emails"| Resend["Resend + React Email"]
+  NextApp -->|"Sliding Window"| Redis[("Upstash Redis")]
 ```
 
 ---
