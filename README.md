@@ -100,7 +100,7 @@ flowchart LR
   <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/react/react-original.svg" width="38" height="38" alt="React" title="React 19" />
   <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/typescript/typescript-original.svg" width="38" height="38" alt="TypeScript" title="TypeScript 5.9" />
   <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/tailwindcss/tailwindcss-original.svg" width="38" height="38" alt="Tailwind CSS" title="Tailwind CSS v4" />
-  <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/framermotion/framermotion-original.svg" width="38" height="38" alt="Motion" title="Motion (Framer Motion)" />
+  <img src="https://cdn.simpleicons.org/framer/0055FF" width="38" height="38" alt="Motion" title="Motion (Framer Motion)" />
 </p>
 
 ### Backend, Database & QA
