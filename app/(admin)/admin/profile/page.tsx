@@ -72,7 +72,7 @@ export default function AdminProfilePage() {
     const [formData, setFormData] = useState({
         username: '',
         email: '',
-        bio: 'SOFTWARE_ENGINEER_SPECIALIZING_IN_BRUTALIST_WEB_ARCHITECTURE_AND_SYSTEM_OPTIMIZATION.',
+        bio: '',
         currentPassword: '',
         newPassword: '',
         confirmPassword: ''
@@ -84,7 +84,7 @@ export default function AdminProfilePage() {
                 ...prev,
                 username: session.user.name || '',
                 email: session.user.email || '',
-                bio: (session.user as any)?.bio || 'SOFTWARE_ENGINEER_SPECIALIZING_IN_BRUTALIST_WEB_ARCHITECTURE_AND_SYSTEM_OPTIMIZATION.'
+                bio: (session.user as { bio?: string | null })?.bio || ''
             }))
         }
     }, [session?.user])

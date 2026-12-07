@@ -17,9 +17,9 @@ const appUrl =
 
 export const metadata: Metadata = {
   metadataBase: new URL(appUrl),
-  title: 'MAHMOUD TEIR | Full-Stack Engineer',
+  title: 'Mahmoud Teir | Software, Data & AI Developer',
   description:
-    'Software Developer specializing in building high-performance web applications with modern technologies. I turn complex problems into raw, efficient code.',
+    'Software Development graduate (Islamic University of Gaza, 2023) specializing in Full-Stack Engineering, Data Analytics, and Applied AI.',
   authors: [{ name: 'Mahmoud Teir' }],
   creator: 'Mahmoud Teir',
   icons: {
@@ -30,15 +30,15 @@ export const metadata: Metadata = {
     locale: 'en_US',
     url: appUrl,
     siteName: 'MAHMOUD.DEV',
-    title: 'MAHMOUD TEIR | Full-Stack Engineer',
+    title: 'Mahmoud Teir | Software, Data & AI Developer',
     description:
-      'Software Developer specializing in building high-performance web applications with modern technologies.',
+      'Software Development graduate (Islamic University of Gaza, 2023) specializing in Full-Stack Engineering, Data Analytics, and Applied AI.',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'MAHMOUD TEIR | Full-Stack Engineer',
+    title: 'Mahmoud Teir | Software, Data & AI Developer',
     description:
-      'Software Developer specializing in building high-performance web applications with modern technologies.',
+      'Software Development graduate (Islamic University of Gaza, 2023) specializing in Full-Stack Engineering, Data Analytics, and Applied AI.',
   },
 };
 

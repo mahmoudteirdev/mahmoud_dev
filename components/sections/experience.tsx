@@ -42,7 +42,7 @@ export const Experience = ({ experiences }: { experiences: any[] }) => {
                                     </h4>
 
                                     <div className="bg-white border-4 border-black p-6 md:p-8 neo-shadow relative z-20 group hover:bg-neon transition-colors duration-300">
-                                        <p className="font-bold uppercase leading-tight text-base md:text-lg">
+                                        <p className="font-semibold leading-relaxed text-base md:text-lg">
                                             {exp.description}
                                         </p>
                                     </div>

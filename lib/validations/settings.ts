@@ -3,6 +3,11 @@ import { z } from "zod";
 const optionalUrlSchema = z
     .string()
     .trim()
+    .transform((val) => {
+        if (!val || val === "#") return val;
+        if (/^www\./i.test(val)) return `https://${val}`;
+        return val;
+    })
     .refine(
         (val) => {
             if (!val || val === "#") return true;

@@ -12,8 +12,8 @@ export const Projects = ({ projects }: { projects: any[] }) => {
             <div className="max-w-7xl mx-auto px-6">
                 <div className="flex flex-col md:flex-row items-start justify-between mb-24 gap-8">
                     <SectionHeader title="Selected_Projects" className="mb-0" />
-                    <p className="text-xl font-bold max-w-sm uppercase border-l-4 border-black pl-4 leading-tight">
-                        Radical digital products from enterprise SaaS to experimental Web3 applications.
+                    <p className="text-lg md:text-xl font-bold max-w-md border-l-4 border-black pl-4 leading-snug">
+                        Production software systems, data-driven platforms, and applied AI solutions.
                     </p>
                 </div>
 
@@ -60,7 +60,7 @@ export const Projects = ({ projects }: { projects: any[] }) => {
                                     {project.title}
                                 </h3>
 
-                                <p className="text-base md:text-lg font-bold uppercase mb-8 leading-tight opacity-80">
+                                <p className="text-base md:text-lg font-semibold mb-8 leading-relaxed opacity-85">
                                     {project.description}
                                 </p>
 

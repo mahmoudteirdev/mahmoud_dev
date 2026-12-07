@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react'
 import { motion, Variants } from 'framer-motion'
-import { Terminal, Save, CheckCircle2, AlertTriangle, ArrowLeft, Zap, Star, Code, Cpu, Globe, Heart, Shield, Rocket, User, Briefcase, Settings, Eye, X, ShieldAlert } from 'lucide-react'
+import { Terminal, Save, CheckCircle2, ArrowLeft, Zap, Star, Code, Cpu, Globe, Heart, Shield, Rocket, User, Briefcase, Settings, Eye, Database, BarChart3, BrainCircuit } from 'lucide-react'
 import { BrutalistToast } from '../components/brutalist-ui'
 import { AnimatePresence } from 'framer-motion'
 
@@ -14,6 +14,9 @@ const AVAILABLE_ICONS = [
     { name: 'Code', icon: Code },
     { name: 'Cpu', icon: Cpu },
     { name: 'Globe', icon: Globe },
+    { name: 'Database', icon: Database },
+    { name: 'BarChart3', icon: BarChart3 },
+    { name: 'BrainCircuit', icon: BrainCircuit },
     { name: 'Heart', icon: Heart },
     { name: 'Shield', icon: Shield },
     { name: 'Rocket', icon: Rocket },
@@ -152,7 +155,7 @@ export default function AdminSettingsPage() {
                         </h2>
 
                         <div className="space-y-3">
-                            <label className="text-xl font-black uppercase block">Hero Title (Use \n for line breaks)</label>
+                            <label className="text-xl font-black uppercase block">Hero Title (Press Enter for new lines; wrap a line in *word* to highlight)</label>
                             <textarea
                                 value={formData.heroTitle}
                                 onChange={(e) => setFormData({ ...formData, heroTitle: e.target.value })}
@@ -275,6 +278,7 @@ export default function AdminSettingsPage() {
                                     type="text"
                                     value={formData.githubUrl}
                                     onChange={(e) => setFormData({ ...formData, githubUrl: e.target.value })}
+                                    placeholder="https://github.com/username"
                                     className="w-full px-4 py-3 border-4 border-black bg-white focus:bg-neon outline-none font-bold placeholder:text-gray-400 font-mono"
                                 />
                             </div>
@@ -284,6 +288,7 @@ export default function AdminSettingsPage() {
                                     type="text"
                                     value={formData.linkedinUrl}
                                     onChange={(e) => setFormData({ ...formData, linkedinUrl: e.target.value })}
+                                    placeholder="https://www.linkedin.com/in/username"
                                     className="w-full px-4 py-3 border-4 border-black bg-white focus:bg-neon outline-none font-bold placeholder:text-gray-400 font-mono"
                                 />
                             </div>
@@ -293,6 +298,7 @@ export default function AdminSettingsPage() {
                                     type="text"
                                     value={formData.twitterUrl}
                                     onChange={(e) => setFormData({ ...formData, twitterUrl: e.target.value })}
+                                    placeholder="https://x.com/username (leave empty to hide)"
                                     className="w-full px-4 py-3 border-4 border-black bg-white focus:bg-neon outline-none font-bold placeholder:text-gray-400 font-mono"
                                 />
                             </div>
