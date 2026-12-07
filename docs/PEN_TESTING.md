@@ -1,49 +1,40 @@
 # Penetration Testing & Security Audit Checklist
-*Last Updated: 2026-02-26*
+*Last Updated: 2026-12-07*
 
-This document provides a comprehensive checklist for evaluating the security posture of the Mahmoud.Dev platform. Use these steps periodically and before major releases.
+This document tracks security controls verified in `mahmoud_dev` and ongoing pre-release checks.
 
 ---
 
 ## 🔒 1. Authentication & Authorization
-
-### Automated (OWASP ZAP / Burp Suite)
-- [ ] **Brute Force:** Ensure login endpoints rate limit or temporarily lock out after 5-10 failed attempts.
-- [ ] **Session Fixation:** Verify that new session tokens are generated upon successful login.
-- [ ] **Token Expiration:** Confirm that Magic Link tokens expire within 15 minutes.
-- [ ] **JWT Forgery:** Attempt to intercept and alter signed session cookies. Must fail validation.
-
-### Manual
-- [ ] **Bypass 2FA:** (If implemented) Attempt to access `/admin/dashboard` bypassing the secondary prompt.
-- [ ] **Vertical Privilege Escalation (IDOR):** Change a project's `id` payload in an API request belonging to another theoretical user. The Server Action should verify `requireAuth()` and user boundaries.
-- [ ] **Horizontal Privilege Escalation:** Attempt to access `POST /api/settings` using a non-authenticated session cookie.
+- [x] **Public Sign-Up Disabled:** `disableSignUp: true` enabled on both `emailAndPassword` and `magicLink` in `lib/auth.ts`.
+- [x] **Role-Based Access Control (RBAC):** `requireAdmin()` and `getAdminSession()` (`lib/auth-helpers.ts`) enforce `role === "ADMIN"` (with `ADMIN_EMAIL` support) across `/admin/*` layout, all mutating Server Actions, UploadThing middleware, and `/api/sse`.
+- [x] **SSE Stream Authentication:** `/api/sse` rejects unauthenticated/non-admin callers with `401`.
+- [x] **Auth Rate Limiting:** `POST /api/auth/*` sign-in, magic-link, and password-reset routes apply `authRateLimit` (10 req/min/IP) when Upstash Redis is configured.
+- [ ] **Production Verification:** Ensure `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` are set in production environment variables so rate limiting does not fall back to local mock mode.
 
 ---
 
-## 💉 2. Input Validation (Injection & XSS)
-
-### SQL Injection (SQLMap)
-- [ ] Test the public Search Action (`app/actions/search.ts`) by injecting `' OR 1=1 --`. Expected result: Prisma safely escapes and returns zero results or literal matches.
-
-### Cross-Site Scripting (XSS)
-- [ ] **Stored XSS:** Submit a Contact Form containing `<script>alert('xss')</script>`. Verify that the React Email template neutralizes the script tags when delivered.
-- [ ] **Reflected XSS:** Try returning JS payloads through the URL parameters for the `/projects` filter page.
-- [ ] **CSP Verification:** Open Chrome DevTools. Inject a `<script>` tag into the DOM manually. Verify the console throws a `Content-Security-Policy` blocked error due to the missing cryptographic `nonce`.
+## 💉 2. Input Validation (Injection, SSRF & XSS)
+- [x] **SSRF Prevention (`/api/download-cv`):** Arbitrary `?url=` fetching removed; CV URL is read directly from the database and validated against HTTPS UploadThing hosts (`utfs.io`, `*.ufs.sh`).
+- [x] **URL Protocol Validation:** `projectSchema` and `siteSettingsSchema` restrict URLs to `http:` / `https:` (rejecting `javascript:` payloads).
+- [x] **Email Template Escaping:** `lib/email-templates.ts` applies `escapeHtml()` and `safeHref()` to all interpolated values, and `submitContactForm` renders via React Email.
+- [x] **SQL Injection:** All database queries use parameterized Prisma ORM (`app/actions/search.ts`, etc.).
 
 ---
 
-## 🚪 3. API Security & Business Logic
-
-- [ ] **Mass Assignment:** When updating a `Skill`, try injecting `{"id": "new-id"}` or `{"createdAt": "2020-01-01"}` into the JSON payload. Ensure Prisma `update` strictly defines editable fields.
-- [ ] **Rate Limiting:** Spam the Contact Form Server Action. Ensure Upstash Redis successfully returns `429 Too Many Requests`.
+## 🚪 3. API Security & Error Handling
+- [x] **Action Validation & Error Propagation:** All CMS Server Actions (`projects`, `experience`, `skills`, `settings`, `profile`) validate via Zod schemas and return explicit `{ success: false, error }` responses handled by admin UI managers.
+- [x] **Audit Logging:** Login/logout (`databaseHooks`) and CMS mutations (`CREATE_*`, `UPDATE_*`, `DELETE_*`) record events in `SecurityLog`.
+- [x] **Contact Form Rate Limiting & Error Check:** `submitContactForm` checks Upstash `contactRateLimit` (5 req/10m/IP) and inspects Resend's returned `{ error }`.
 
 ---
 
-## 🛠️ 4. Server & Dependency Configuration
-
-- [ ] **Headers Analysis (SecurityHeaders.io):**
-  - Verify `Strict-Transport-Security` (HSTS) is active.
-  - Verify `X-Content-Type-Options: nosniff`.
-  - Verify `X-Frame-Options: DENY` (prevents Clickjacking).
-- [ ] **Dependency Audit:** Run `npm audit` and Snyk weekly.
-- [ ] **Secret Scanning:** Ensure Trufflehog runs on all PRs to prevent leaking `DATABASE_URL` or `RESEND_API_KEY`.
+## 🛠️ 4. Server & HTTP Security Headers
+- [x] **Headers Configured in `next.config.ts`:**
+  - `X-Content-Type-Options: nosniff`
+  - `X-Frame-Options: DENY`
+  - `Referrer-Policy: strict-origin-when-cross-origin`
+  - `Permissions-Policy: camera=(), microphone=(), geolocation=()`
+  - `Strict-Transport-Security: max-age=31536000; includeSubDomains; preload` (production)
+- [x] **Automated Validation:** Unit tests in `tests/security-and-validations.test.ts` cover Zod URL rejection and HTML escaping.
+- [ ] **Ongoing Checks:** Run `npm audit --audit-level=high` and enable `.github/workflows/security.yml` on GitHub Actions when ready.

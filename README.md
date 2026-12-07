@@ -1,130 +1,186 @@
-<h1 align="center">
-  <br>
-  <img src="https://raw.githubusercontent.com/mahmoud-teir/mahmoud-portfolio/main/public/animated-logo.svg" alt="Mahmoud-Dev Animated Logo" width="400">
-  <br>
-  <b>MAHMOUD.DEV // PORTFOLIO_OS</b>
-  <br>
-</h1>
+<p align="center">
+  <img src="docs/readme/header.svg" alt="MAHMOUD.DEV: Brutalist full-stack portfolio OS and CMS" width="100%" />
+</p>
 
-<h4 align="center">A high-performance, brutalist-inspired personal portfolio and admin dashboard built with <a href="https://nextjs.org" target="_blank">Next.js 16</a>.</h4>
+<p align="center">
+  <a href="https://github.com/mahmoudteirdev/mahmoud_dev">
+    <img src="https://img.shields.io/badge/GitHub-mahmoudteirdev%2Fmahmoud__dev-000000?style=for-the-badge&logo=github&logoColor=ADFF2F" alt="GitHub Repository" />
+  </a>
+  <a href="#getting-started">
+    <img src="https://img.shields.io/badge/Next.js-16-000000?style=for-the-badge&logo=nextdotjs&logoColor=white" alt="Next.js 16" />
+  </a>
+  <a href="#tools--tech-stack">
+    <img src="https://img.shields.io/badge/React-19-000000?style=for-the-badge&logo=react&logoColor=61DAFB" alt="React 19" />
+  </a>
+  <a href="#security--architecture">
+    <img src="https://img.shields.io/badge/RBAC_%26_SSRF-Hardened-ADFF2F?style=for-the-badge&logo=shield&logoColor=000000" alt="Security Hardened" />
+  </a>
+</p>
 
 <p align="center">
   <a href="#about-the-project">About</a> •
-  <a href="#architecture--tech-stack">Tech Stack</a> •
-  <a href="#admin-os-features">Admin OS</a> •
+  <a href="#tools--tech-stack">Tech Stack</a> •
+  <a href="#routes--features">Routes & Features</a> •
+  <a href="#security--architecture">Security</a> •
   <a href="#getting-started">Getting Started</a> •
-  <a href="#license">License</a>
+  <a href="#documentation">Docs</a>
 </p>
 
 ---
 
-<img src="https://capsule-render.vercel.app/api?type=waving&color=000000&height=200&section=header&text=Hey%20Everyone!&fontSize=70&fontColor=ffffff&desc=Welcome%20to%20my%20digital%20workspace&descAlignY=70&descAlign=45" alt="Header Banner" width="100%">
-
 ## About The Project 👨‍💻
 
-**Mahmoud-Dev** is an open-source, full-stack portfolio application designed to be more than just a static page. It functions as a complete digital operating system (`PORTFOLIO_OS`), featuring a unique **Brutalist Design System** that emphasizes bold typography, high-contrast borders, and neon accents. 
+```yaml
+project:
+  name: MAHMOUD.DEV // PORTFOLIO_OS
+  author: Mahmoud Teir
+  github: https://github.com/mahmoudteirdev/mahmoud_dev
+  aesthetic: Neo-Brutalist (High-Contrast Borders, #ADFF2F Neon, JetBrains Mono)
+  purpose: >
+    A full-stack portfolio operating system and content management dashboard
+    backed by PostgreSQL, React 19 Server Actions, and role-protected admin workflows.
 
-This project isn't just about displaying skills; it's about providing a fully functional, authentic backend experience where all data flows dynamically from a PostgreSQL database, leveraging cutting-edge web technologies like **React 19** and advanced **Next.js** routing patterns (Intercepting Routes, Parallel Routes, and Suspense Streaming).
+architecture:
+  framework: Next.js 16 (App Router, Turbopack, Intercepting & Parallel Routes)
+  database: Neon Serverless PostgreSQL + Prisma 7 (WebSocket Driver Adapter)
+  caching: unstable_cache + tag-based updateTag() invalidation
+  auth: Better Auth (Email/Password + Magic Link, public sign-up disabled, RBAC)
+  storage_and_mail: UploadThing v7 + Resend + React Email + Upstash Redis Rate Limiting
 
-## Architecture & Tech Stack 🧰
+key_capabilities:
+  - Dynamic CMS for Projects, Skills, Career Experience, Bio, CV & Site Settings
+  - Parallel & Intercepting project detail modal (`@modal/(.)project/[id]`) + `/projects` archive
+  - Command Palette (`CMD+K` / `CTRL+K`) global search across projects, skills, and timeline
+  - Authenticated SSE live security audit feed (`/api/sse`) in Admin Dashboard
+```
 
-The architecture focuses on edge-ready performance, type-safe robust integrations, and a beautiful UI.
+---
 
-### Core Foundation
+## Tools & Tech Stack 🧰
+
+### Core & Frontend
+<p>
+  <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/nextjs/nextjs-original.svg" width="38" height="38" alt="Next.js" title="Next.js 16" />
+  <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/react/react-original.svg" width="38" height="38" alt="React" title="React 19" />
+  <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/typescript/typescript-original.svg" width="38" height="38" alt="TypeScript" title="TypeScript 5.9" />
+  <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/tailwindcss/tailwindcss-original.svg" width="38" height="38" alt="Tailwind CSS" title="Tailwind CSS v4" />
+  <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/framermotion/framermotion-original.svg" width="38" height="38" alt="Motion" title="Motion (Framer Motion)" />
+</p>
+
+### Backend, Database & QA
+<p>
+  <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/postgresql/postgresql-original.svg" width="38" height="38" alt="PostgreSQL" title="Neon PostgreSQL" />
+  <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/prisma/prisma-original.svg" width="38" height="38" alt="Prisma" title="Prisma ORM 7" />
+  <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/redis/redis-original.svg" width="38" height="38" alt="Upstash Redis" title="Upstash Redis Rate Limiting" />
+  <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/vitest/vitest-original.svg" width="38" height="38" alt="Vitest" title="Vitest" />
+  <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/playwright/playwright-original.svg" width="38" height="38" alt="Playwright" title="Playwright" />
+</p>
+
 <div>
-    <img src="https://img.shields.io/badge/next.js-%23000000.svg?style=for-the-badge&logo=next.js&logoColor=white" alt="Next.js" />
-    <img src="https://img.shields.io/badge/react-%2320232a.svg?style=for-the-badge&logo=react&logoColor=%2361DAFB" alt="React" />
-    <img src="https://img.shields.io/badge/typescript-%23007ACC.svg?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript" />
+  <img src="https://img.shields.io/badge/Better_Auth-000000?style=for-the-badge&logo=auth0&logoColor=white" alt="Better Auth" />
+  <img src="https://img.shields.io/badge/UploadThing-F52020?style=for-the-badge&logo=uploadthing&logoColor=white" alt="UploadThing" />
+  <img src="https://img.shields.io/badge/Resend-000000?style=for-the-badge&logo=resend&logoColor=white" alt="Resend" />
+  <img src="https://img.shields.io/badge/Zod-3E67B1?style=for-the-badge&logo=zod&logoColor=white" alt="Zod" />
 </div>
 
-### UI / Design System & State Management
-<div>
-    <img src="https://img.shields.io/badge/tailwindcss-%2338B2AC.svg?style=for-the-badge&logo=tailwind-css&logoColor=white" alt="TailwindCSS v4" />
-    <img src="https://img.shields.io/badge/framer--motion-%230055FF.svg?style=for-the-badge&logo=framer&logoColor=white" alt="Framer Motion" />
-    <img src="https://img.shields.io/badge/nuqs-%23000000.svg?style=for-the-badge&logo=react&logoColor=white" alt="nuqs" />
-</div>
+---
 
-### Backend & Database
-<div>
-    <img src="https://img.shields.io/badge/PostgreSQL-%23316192.svg?style=for-the-badge&logo=postgresql&logoColor=white" alt="PostgreSQL" />
-    <img src="https://img.shields.io/badge/Prisma-3982CE?style=for-the-badge&logo=Prisma&logoColor=white" alt="Prisma ORM" />
-    <img src="https://img.shields.io/badge/Neon-00E599?style=for-the-badge&logo=neon&logoColor=black" alt="Neon Serverless" />
-</div>
+## Routes & Features ⚙️
 
-### Authentication & Infrastructure
-<div>
-    <img src="https://img.shields.io/badge/BetterAuth-%23000000.svg?style=for-the-badge&logo=auth0&logoColor=white" alt="Better Auth" />
-    <img src="https://img.shields.io/badge/Uploadthing-%23F52020.svg?style=for-the-badge&logo=uploadthing&logoColor=white" alt="Uploadthing" />
-    <img src="https://img.shields.io/badge/Resend-%23000000.svg?style=for-the-badge&logo=resend&logoColor=white" alt="Resend" />
-</div>
+| Route | Purpose | Access |
+|---|---|---|
+| `/` | Portfolio home: Hero, Tech Stack, Experience Timeline, Featured Projects, Bio, Contact | Public (Cached) |
+| `/projects` | Full projects archive (featured + non-featured) | Public (Cached) |
+| `/project/[id]` & `@modal/(.)project/[id]` | Standalone project details & intercepting modal view | Public |
+| `/sitemap.xml` & `/robots.txt` | Dynamic SEO sitemap and crawler directives | Public |
+| `/admin/login`, `/admin/recovery`, `/admin/reset-password` | Password + Magic Link authentication & password recovery | Public |
+| `/admin/dashboard`, `/admin/projects`, `/admin/skills`, `/admin/experience`, `/admin/settings`, `/admin/profile`, `/admin/logs` | Full Portfolio CMS, image cropper, CV upload & audit log surveillance | Admin (`RBAC`) |
+| `/api/download-cv` | Streams the owner's latest CV from DB with host allowlist protection | Public |
+| `/api/sse` | Real-time `SecurityLog` Server-Sent Events feed | Admin (`RBAC`) |
 
-## Admin OS & Frontend Features ⚙️
+---
 
-The portfolio includes a highly responsive, app-like frontend and a protected administration panel mapped to `/admin/dashboard`. Key features include:
+## Security & Architecture 🛡️
 
-- **⚛️ React 19 Mastery**: Forms and state management utilize the latest React 19 features like `useActionState`, `useFormStatus`, and `useOptimistic` for instant UI feedback and zero-layout-shift mutations.
-- **🗺️ Advanced Next.js Routing**: Implements Intercepting Routes & Parallel Routes (e.g., viewing a project opens a modal over the home page instead of navigating away) and Streaming with `Suspense` for blazing fast initial loads.
-- **🔗 Magic Link & Biometric Auth**: Powered by Better Auth, the login supports seamless passwordless Magic Link authentication alongside traditional biometrics and robust session tracking.
-- **📝 Dynamic Content Manager**: Update your Bio, Header, Social Links, and Resumé right from the dashboard with optimistic UI updates.
-- **💼 Modular Experience/Projects**: Full CRUD operations for career history and project portfolios.
-- **🛡️ Security Logging**: Every admin action (logins, logouts, edits, deletes) is tracked and audited in the `SecurityLog` table.
-- **🟢 Brutalist UI Elements**: High-contrast, custom-designed alert and confirm dialogs, loading skeletons, and modals bypassing native browser structures.
+- **Role-Based Access Control (RBAC):** `requireAdmin()` & `getAdminSession()` in [lib/auth-helpers.ts](lib/auth-helpers.ts) enforce `role === "ADMIN"` (with optional `ADMIN_EMAIL` bootstrap) across the Admin layout, all mutating Server Actions, UploadThing middleware, and `/api/sse`.
+- **Closed Registration:** Public sign-up is disabled (`disableSignUp: true` on both `emailAndPassword` and `magicLink` in [lib/auth.ts](lib/auth.ts)).
+- **SSRF Protection:** `/api/download-cv` resolves the CV URL from the database rather than arbitrary query strings and restricts downloads to UploadThing HTTPS hosts (`utfs.io`, `ufs.sh`).
+- **Rate Limiting:** Upstash Redis sliding-window limiters protect Contact Form submissions and Auth endpoints (`POST /api/auth/*`).
+- **Input & Output Hardening:** Zod schemas validate Projects, Experience, Skills, Contact, Profile, and Site Settings (`http(s)` URL checks); HTML email templates escape all interpolated fields; `next.config.ts` applies `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, and `HSTS`.
+
+---
 
 ## Getting Started 🚀
 
-To run this project locally, follow these steps:
+### 1. Clone the Repository
 
-### Prerequisites
+```bash
+git clone https://github.com/mahmoudteirdev/mahmoud_dev.git
+cd mahmoud_dev
+```
 
-Ensure you have Node.js (v18+) and npm installed. You will also need:
-- A PostgreSQL Database URL (Neon recommended)
-- Resend API Key (for emails)
-- Uploadthing Token (for CV/Image storage)
+### 2. Install Dependencies
 
-### Installation
+```bash
+npm install
+```
 
-1. **Clone the repository**
-   ```bash
-   git clone https://github.com/mahmoud-teir/Mahmoud-Dev.git
-   cd Mahmoud-Dev
-   ```
+### 3. Configure Environment Variables
 
-2. **Install dependencies**
-   ```bash
-   npm install
-   ```
+Copy `.env.example` to `.env` and populate the required values:
 
-3. **Configure Environment Variables**  
-   Create a `.env` file based on `.env.example` and populate it:
-   ```env
-   DATABASE_URL="your_postgresql_connection_string"
-   BETTER_AUTH_SECRET="your_secure_random_string"
-   BETTER_AUTH_URL="http://127.0.0.1:3000"
-   NEXT_PUBLIC_APP_URL="http://localhost:3000"
-   UPLOADTHING_TOKEN="your_uploadthing_token"
-   RESEND_API_KEY="your_resend_api_key"
-   ```
+```env
+DATABASE_URL="postgresql://user:password@host/db?sslmode=require"
+BETTER_AUTH_SECRET="replace-with-32-char-random-secret"
+BETTER_AUTH_URL="http://localhost:3000"
+NEXT_PUBLIC_APP_URL="http://localhost:3000"
+ADMIN_EMAIL="you@example.com"
+UPLOADTHING_TOKEN="your-uploadthing-token"
+RESEND_API_KEY="re_your_resend_api_key"
+RESEND_FROM_EMAIL="onboarding@resend.dev"
+CONTACT_FROM_EMAIL="Contact Form <hello@mahmoud.dev>"
+CONTACT_TO_EMAIL="you@example.com"
+UPSTASH_REDIS_REST_URL="https://your-upstash-url.upstash.io"
+UPSTASH_REDIS_REST_TOKEN="your-upstash-token"
+```
 
-4. **Initialize the Database**
-   ```bash
-   npx prisma generate
-   npx prisma db push
-   npm run db:seed
-   ```
+### 4. Initialize the Database
 
-5. **Start the Development Server**
-   ```bash
-   npm run dev
-   ```
-   Navigate to `http://localhost:3000` to view the portfolio. The admin panel is located at `/admin/login`.
+```bash
+npx prisma generate
+npx prisma db push
+npm run db:seed
+```
+
+### 5. Run & Verify
+
+```bash
+npm run dev       # Start local dev server (http://localhost:3000)
+npx tsc --noEmit  # TypeScript check
+npm run lint      # ESLint flat-config check
+npm test          # Vitest unit tests
+npm run build     # Production build
+```
+
+---
+
+## Documentation 📄
+
+- [Technical Design Document](docs/TECHNICAL_DESIGN.md)
+- [UI Design System](docs/UI_DESIGN_SYSTEM.md)
+- [Product Requirements (PRD)](docs/PRD.md)
+- [Task Breakdown](docs/TASKS.md)
+- [Penetration Testing & Security Checklist](docs/PEN_TESTING.md)
+
+---
 
 ## GitHub History 📈
 
 <p align="center">
-  <img src="https://github-readme-stats-eight-theta.vercel.app/api?username=mahmoud-teir&show_icons=true&theme=radical" alt="Mahmoud's GitHub stats" />
-  <img src="https://github-readme-stats-eight-theta.vercel.app/api/top-langs?username=mahmoud-teir&layout=compact&theme=radical" alt="Top Languages" />
+  <img src="https://github-readme-stats-eight-theta.vercel.app/api?username=mahmoudteirdev&show_icons=true&theme=radical" alt="Mahmoud's GitHub Stats" />
+  <img src="https://github-readme-stats-eight-theta.vercel.app/api/top-langs?username=mahmoudteirdev&layout=compact&theme=radical" alt="Top Languages" />
 </p>
 
 ## License 📜
 
-Distributed under the MIT License. Built with 🖤 by Mahmoud.
+Distributed under the MIT License. Built with 🖤 by Mahmoud Teir.

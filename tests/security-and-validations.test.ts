@@ -29,7 +29,7 @@ describe('Validation Schemas', () => {
             projectSchema.safeParse({
                 title: 'Portfolio OS',
                 description: 'Brutalist portfolio platform',
-                liveUrl: 'https://mahmoud-teir.vercel.app',
+                liveUrl: 'https://mahmoud-dev.vercel.app',
                 githubUrl: '',
                 tags: ['Next.js', 'Prisma'],
             }).success

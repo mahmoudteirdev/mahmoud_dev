@@ -1,93 +1,22 @@
-# Task Breakdown (Kanban Format)
+# Task Breakdown & Status
 
 ## Phase 1: Project Structure & Configuration
-- **ID**: TASK-101
-  - **Title**: Setup Base Project Structure
-  - **Category**: Setup/Frontend
-  - **Priority**: Critical
-  - **Estimated Time**: 1 hour
-  - **Description**: Configure the `app/` directory structure, removing default boilerplate. Set up `globals.css` with Tailwind v4 variables based on the UI Design System.
-  - **Acceptance Criteria**: App loads a blank page with correct font and base background color. `globals.css` includes `@theme` rules.
+- [x] **TASK-101**: Configure App Router structure, Tailwind v4 `@theme` tokens, and custom brutalist utilities in `app/globals.css`.
+- [x] **TASK-102**: Configure `JetBrains_Mono` via `next/font/google` and metadata in `app/layout.tsx`.
 
-- **ID**: TASK-102
-  - **Title**: Configure Fonts
-  - **Category**: Setup/Frontend
-  - **Priority**: High
-  - **Estimated Time**: 1 hour
-  - **Description**: Implement `next/font` in `layout.tsx` to load Space Grotesk (display) and Space Mono (body) fonts globally.
-  - **Acceptance Criteria**: Both fonts render correctly across the application and are defined in Tailwind config.
+## Phase 2: Core Components & Public Routes
+- [x] **TASK-201**: Build Brutalist UI primitives (`Button`, `SectionHeader`, `Modal`, `CommandPalette`, `BrutalistToast`, `BrutalistConfirm`).
+- [x] **TASK-202**: Implement Homepage sections (`Hero`, `Stack`, `Experience`, `Projects`, `Bio`, `Contact`, `Navbar`, `Footer`).
+- [x] **TASK-203**: Implement `/projects` archive page, `/project/[id]` detail page, and `@modal/(.)project/[id]` intercepting modal.
+- [x] **TASK-204**: Add `app/not-found.tsx`, `app/error.tsx`, `app/sitemap.ts`, and `app/robots.ts`.
 
-## Phase 2: Core Components Development
-- **ID**: TASK-201
-  - **Title**: Build Brutalist Button Component
-  - **Category**: Frontend
-  - **Priority**: High
-  - **Estimated Time**: 2 hours
-  - **Description**: Create a reusable Button component with variants (primary, secondary, outline) matching the brutalist design system (hard shadows, thick borders).
-  - **Acceptance Criteria**: Button component supports different variants, handles clicks, and displays sharp hover effects.
+## Phase 3: Backend, Database & Admin CMS
+- [x] **TASK-301**: Configure Prisma 7 + Neon serverless adapter (`lib/db.ts`), `prisma/schema.prisma`, and `prisma/seed.ts`.
+- [x] **TASK-302**: Implement Better Auth (`emailAndPassword` + `magicLink`), disable public sign-ups, fix top-level `databaseHooks`, and enforce RBAC (`lib/auth-helpers.ts`).
+- [x] **TASK-303**: Build Admin CMS pages (`/admin/dashboard`, `/admin/projects`, `/admin/skills`, `/admin/experience`, `/admin/settings`, `/admin/profile`, `/admin/logs`) with `updateTag` cache invalidation.
+- [x] **TASK-304**: Integrate UploadThing (`cvUploader`, `imageUploader`, `projectImageUploader`), Resend (`submitContactForm`), and Upstash Redis rate limiting.
 
-- **ID**: TASK-202
-  - **Title**: Build Project Card Component
-  - **Category**: Frontend
-  - **Priority**: High
-  - **Estimated Time**: 2 hours
-  - **Description**: Create a reusable Card component for showcasing projects with image placeholders, title, tech stack tags, and a harsh shadow hover effect.
-  - **Acceptance Criteria**: Card looks brutalist, is responsive, and animates correctly on hover.
-
-- **ID**: TASK-203
-  - **Title**: Build Badge/Tag Component
-  - **Category**: Frontend
-  - **Priority**: Medium
-  - **Estimated Time**: 1 hour
-  - **Description**: Create a pill/rectangular badge for displaying skills and tech stacks (e.g., React, Next.js).
-  - **Acceptance Criteria**: Badges have solid borders and contrasting background colors.
-
-## Phase 3: Page Assembly
-- **ID**: TASK-301
-  - **Title**: Implement Hero Section
-  - **Category**: Frontend
-  - **Priority**: Critical
-  - **Estimated Time**: 3 hours
-  - **Description**: Build the landing page hero section with oversized typography, a bold headline, and a primary CTA. Use Framer Motion for a sharp entrance animation.
-  - **Acceptance Criteria**: Hero section is responsive, legible on mobile, and animates in on load.
-
-- **ID**: TASK-302
-  - **Title**: Implement About & Skills Section
-  - **Category**: Frontend
-  - **Priority**: High
-  - **Estimated Time**: 2 hours
-  - **Description**: Build the section detailing professional experience and displaying technical skills using the Badge component.
-  - **Acceptance Criteria**: Content is laid out cleanly within a grid or bordered layout.
-
-- **ID**: TASK-303
-  - **Title**: Implement Projects Gallery
-  - **Category**: Frontend
-  - **Priority**: High
-  - **Estimated Time**: 3 hours
-  - **Description**: Create a static data array of projects and map them to the Project Card components in a responsive CSS grid on the home page.
-  - **Acceptance Criteria**: Gallery displays at least 4 projects, responding from 1 column (mobile) to 2 or 3 columns (desktop).
-
-- **ID**: TASK-304
-  - **Title**: Implement Footer / Contact Section
-  - **Category**: Frontend
-  - **Priority**: High
-  - **Estimated Time**: 1 hour
-  - **Description**: Build a simple footer with bold links to GitHub, LinkedIn, and an email `mailto:` link.
-  - **Acceptance Criteria**: Links are clickable with brutalist hover states.
-
-## Phase 4: Polish & Optimization
-- **ID**: TASK-401
-  - **Title**: Accessibility Review
-  - **Category**: Testing
-  - **Priority**: High
-  - **Estimated Time**: 2 hours
-  - **Description**: Audit the site for color contrast, ARIA labels, and keyboard navigation.
-  - **Acceptance Criteria**: 100% score on Lighthouse Accessibility audit.
-
-- **ID**: TASK-402
-  - **Title**: Performance Optimization
-  - **Category**: Testing
-  - **Priority**: Medium
-  - **Estimated Time**: 2 hours
-  - **Description**: Optimize images, check bundle sizes, and ensure fast LCP (Largest Contentful Paint).
-  - **Acceptance Criteria**: 90+ score on Lighthouse Performance audit.
+## Phase 4: Security Hardening, QA & Documentation
+- [x] **TASK-401**: Eliminate SSRF in `/api/download-cv`, authenticate `/api/sse`, escape HTML in email templates, add security headers in `next.config.ts`, and add Zod validations.
+- [x] **TASK-402**: Fix ESLint flat-config errors (`npm run lint`), separate Vitest from Playwright E2E (`npm test`), and add unit tests (`tests/security-and-validations.test.ts`).
+- [x] **TASK-403**: Generate animated README header (`docs/readme/header.svg`), update `README.md`, and synchronize all `docs/*.md` documentation.

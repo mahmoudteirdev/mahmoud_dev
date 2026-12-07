@@ -1,70 +1,54 @@
 # UI Design System: Brutalist Portfolio
 
 ## 1. Core Principles
-- High contrasting colors (Black, White, Neon Accents).
-- Bold, oversized typography.
-- Visible grid lines and hard, solid borders (no border tags).
-- Raw, unpolished aesthetic mixed with modern layout techniques.
-- Utilitarian interactions (sharp hovers, inverted colors).
+- High-contrast black and white surfaces paired with neon green (`#ADFF2F`) and stark accent colors.
+- Bold, oversized uppercase typography in `JetBrains Mono`.
+- Thick `2px`–`4px` solid `#000000` borders and zero soft drop shadows (solid offset shadows only).
+- Raw, utilitarian interactions (instant color inversions and crisp offset shadow shifts).
 
-## 2. Color Palette
-- **Background:** `#FFFFFF` (Pure White) or `#F4F4F0` (Off-white parchment).
-- **Foreground (Text):** `#000000` (Pure Black).
-- **Accent 1:** `#FF3366` (Neon Pink).
-- **Accent 2:** `#00E5FF` (Cyan).
-- **Accent 3:** `#FFFF00` (Bright Yellow).
-- **Borders:** `#000000` (2px to 4px thick solid lines).
+## 2. Color Palette (`app/globals.css`)
+- **Background:** `#FFFFFF` (Pure White with subtle `24px` radial dot grid) & `#F4F4F0` (`--color-brutal-bg`)
+- **Foreground / Borders:** `#000000` (`--color-brutalist-black`)
+- **Primary Accent (Neon):** `#ADFF2F` (`--color-neon`)
+- **Secondary Accent (Pink):** `#FF3366` (`--color-brutal-pink`)
+- **Secondary Accent (Cyan):** `#00E5FF` (`--color-brutal-cyan`)
 
 ## 3. Typography
-- **Headings (Display):** Space Grotesk, Syne, or standard Helvetica/Arial (Black weight). Oversized, uppercase.
-- **Body Text:** Inter or standard monospace (Courier New / Space Mono) for a tech/hacker vibe.
-- **Configuration:** Handled via `next/font/google`.
+- **Font Family:** `JetBrains_Mono` loaded via `next/font/google` in `app/layout.tsx` (`--font-mono`, mapped to `--font-display` in `@theme`).
+- **Headings:** Extra-bold / black weight (`font-extrabold` / `font-black`), tight tracking (`tracking-tighter`), uppercase.
+- **Body & Labels:** Monospace uppercase labels for HUD/OS elements and readable bold body copy.
 
-## 4. Components
+## 4. Brutalist Utilities & Components
 
-### Buttons
-- **Style:** Rectangular, sharp corners, thick black border.
-- **Background:** White or a bright Accent color.
-- **Hover State:** Invert colors (Black background, White/Accent text) or harsh solid shadow offset (e.g., `box-shadow: 4px 4px 0 0 #000`).
-- **Interaction:** Instant change, no soft transitions (or very fast snappy motion).
+### Shadows (`app/globals.css`)
+- `.neo-shadow`: `8px 8px 0px 0px rgba(0, 0, 0, 1)`
+- `.neo-shadow-sm`: `4px 4px 0px 0px rgba(0, 0, 0, 1)`
+- `.neo-shadow-hover`: translates `(-4px, -4px)` to `12px 12px 0px 0px rgba(0, 0, 0, 1)`
+- `.brutal-shadow`: `6px 6px 0px 0px rgba(0, 0, 0, 1)`
+- `.brutal-shadow-hover`: translates `(-2px, -2px)` to `6px 6px 0px 0px rgba(0, 0, 0, 1)`
 
-### Cards (Projects / Skills)
-- **Style:** White background, thick black borders, stark dividers between image and text.
-- **Hover State:** Lift off effect with a solid black shadow offset (`translate-x-[-4px] translate-y-[-4px]` with `shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]`).
+### Buttons & Cards
+- Sharp `0px` border radius, `2px`–`4px` black borders, hover inversion (`bg-black text-neon` or `bg-neon text-black`) and active press offset.
+- Custom brutalist Toast (`BrutalistToast`), Confirmation Modal (`BrutalistConfirm`), Command Palette (`CMD+K`), and Intercepting Project Modal (`@modal/(.)project/[id]`).
 
-### Typography Accents
-- Highlights using background colors behind text (e.g., yellow marker effect).
-- Marquee scrolling text for a dynamic, raw feel.
-
-## 5. Layout & Spacing
-- **Container:** Max-width `1200px`, horizontally centered, but sections can bleed to edges with thick border lines separating them.
-- **Grid:** Prominent CSS Grid usage. Sometimes exposing the grid lines as a design element.
-- **Spacing:** Generous padding around elements inside harsh borders.
-
-## 6. Motion & Animation (Framer Motion)
-- **Entrance:** Elements aggressively slide in or snap into place (spring physics with high stiffness and low damping).
-- **Hover:** Sharp, immediate visual feedback.
-- No slow, gentle fades. Everything must feel instantaneous and deliberate.
-
-## 7. Tailwind CSS v4 Configuration Snippet
-Tailwind v4 handles configuration directly in CSS (`globals.css`):
+## 5. Tailwind CSS v4 `@theme` Configuration
+Defined in [app/globals.css](file:///g:/Coding/mahmoud-dev/app/globals.css):
 
 ```css
 @import "tailwindcss";
 
 @theme {
+  --font-mono: var(--font-mono);
+  --font-display: var(--font-mono);
+
+  --color-neon: #adff2f;
+  --color-brutalist-black: #000000;
   --color-brutal-bg: #F4F4F0;
-  --color-brutal-black: #000000;
-  --color-brutal-white: #FFFFFF;
   --color-brutal-pink: #FF3366;
   --color-brutal-cyan: #00E5FF;
-  --color-brutal-yellow: #FFFF00;
 
-  --font-display: 'Space Grotesk', sans-serif;
-  --font-mono: 'Space Mono', monospace;
-
-  --border-width-brutal: 3px;
-  --shadow-brutal: 6px 6px 0px 0px rgba(0,0,0,1);
-  --shadow-brutal-hover: 2px 2px 0px 0px rgba(0,0,0,1);
+  --shadow-neo: 8px 8px 0px 0px rgba(0, 0, 0, 1);
+  --shadow-neo-sm: 4px 4px 0px 0px rgba(0, 0, 0, 1);
+  --shadow-neo-hover: 12px 12px 0px 0px rgba(0, 0, 0, 1);
 }
 ```

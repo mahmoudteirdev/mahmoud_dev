@@ -4,7 +4,9 @@ import prisma from '@/lib/db'
 const BASE_URL =
     process.env.NEXT_PUBLIC_APP_URL ||
     process.env.BETTER_AUTH_URL ||
-    'https://mahmoud-teir.vercel.app'
+    (process.env.VERCEL_PROJECT_PRODUCTION_URL
+        ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+        : 'http://localhost:3000')
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     let projectEntries: MetadataRoute.Sitemap = []

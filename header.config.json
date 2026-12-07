@@ -1,0 +1,38 @@
+{
+  "name": "MAHMOUD.DEV",
+  "nativeName": "محمود طير",
+  "tagline": "Brutalist full-stack portfolio OS & CMS built with Next.js 16, Prisma, and Better Auth.",
+  "theme": "graphite",
+  "chips": [
+    "Next.js 16",
+    "React 19",
+    "Prisma + Neon",
+    "RBAC Secured"
+  ],
+  "floating": [
+    "PORTFOLIO_OS",
+    "ADMIN_DASHBOARD",
+    "SSE_AUDIT_FEED"
+  ],
+  "ticker": [
+    "DYNAMIC CMS DASHBOARD",
+    "INTERCEPTING & PARALLEL ROUTES",
+    "SSRF & RBAC HARDENED",
+    "NEON POSTGRES + PRISMA"
+  ],
+  "letter": "M",
+  "colors": {
+    "accent": "#ADFF2F"
+  },
+  "mark": {
+    "strokes": [
+      "M10 38 V13 L24 27 L38 13 V38"
+    ],
+    "strokeWidth": 6,
+    "dot": {
+      "cx": 24,
+      "cy": 10,
+      "r": 5
+    }
+  }
+}
