@@ -213,8 +213,11 @@ npm run build     # Production build
 ## GitHub History 📈
 
 <p align="center">
-  <img src="https://github-readme-stats-eight-theta.vercel.app/api?username=mahmoudteirdev&show_icons=true&theme=radical" alt="Mahmoud's GitHub Stats" />
-  <img src="https://github-readme-stats-eight-theta.vercel.app/api/top-langs?username=mahmoudteirdev&layout=compact&theme=radical" alt="Top Languages" />
+  <img src="https://github-profile-summary-cards.vercel.app/api/cards/stats?username=mahmoudteirdev&theme=github_dark" alt="Mahmoud's GitHub Stats" />
+  <img src="https://github-profile-summary-cards.vercel.app/api/cards/repos-per-language?username=mahmoudteirdev&theme=github_dark" alt="Top Languages" />
+</p>
+<p align="center">
+  <img src="https://streak-stats.demolab.com/?user=mahmoudteirdev&theme=radical" alt="Mahmoud's GitHub Streak" />
 </p>
 
 ## License 📜
