@@ -34,12 +34,14 @@
 ```yaml
 project:
   name: MAHMOUD.DEV // PORTFOLIO_OS
-  author: Mahmoud Teir
+  author: Mahmoud Teir (B.Sc. Software Development, Islamic University of Gaza '23)
+  focus: Full-Stack Engineering, Data Analytics & Applied AI
+  live_demo: https://mahmoud-teir.vercel.app
+  linkedin: https://www.linkedin.com/in/mahmoudteir
   github: https://github.com/mahmoudteirdev/mahmoud_dev
-  aesthetic: Neo-Brutalist (High-Contrast Borders, #ADFF2F Neon, JetBrains Mono)
   purpose: >
-    A full-stack portfolio operating system and content management dashboard
-    backed by PostgreSQL, React 19 Server Actions, and role-protected admin workflows.
+    A production full-stack portfolio platform and content management system
+    backed by PostgreSQL, React 19 Server Actions, and RBAC-protected admin workflows.
 
 architecture:
   framework: Next.js 16 (App Router, Turbopack, Intercepting & Parallel Routes)
