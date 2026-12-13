@@ -90,7 +90,9 @@ export function Stack3DScene({ skills }: { skills: StackSkillItem[] }) {
         scene.add(latticeGroup);
 
         // Reference wireframe bounding sphere
-        const guideGeo = new THREE.IcosahedronGeometry(2.65, 1);
+        const nodeCount = sortedSkills.length;
+        const sphereRadius = nodeCount > 18 ? 2.55 : 2.25;
+        const guideGeo = new THREE.IcosahedronGeometry(sphereRadius + 0.4, 1);
         const guideEdges = new THREE.EdgesGeometry(guideGeo);
         const guideMat = new THREE.LineBasicMaterial({
             color: 0x000000,
@@ -102,7 +104,7 @@ export function Stack3DScene({ skills }: { skills: StackSkillItem[] }) {
         guideGeo.dispose();
 
         // Distribute skills across 3D coordinates grouped by category order
-        const positions = buildFibonacciSpherePoints(sortedSkills.length, 2.25);
+        const positions = buildFibonacciSpherePoints(nodeCount, sphereRadius);
 
         const nodeBoxGeo = new THREE.BoxGeometry(0.24, 0.24, 0.24);
         const defaultMat = new THREE.MeshBasicMaterial({ color: 0x000000 });
@@ -281,11 +283,13 @@ export function Stack3DScene({ skills }: { skills: StackSkillItem[] }) {
                     activeCat === 'ALL' ||
                     sortedSkills[idx].category.toUpperCase() === activeCat;
 
-                labelEl.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) translate(-50%, -140%)`;
+                const isBack = depthZ < -0.45;
+                const scale = isBack ? ' scale(0.85)' : '';
+                labelEl.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) translate(-50%, -140%)${scale}`;
                 labelEl.style.opacity = !isMatch
-                    ? '0.28'
-                    : depthZ < -0.6
-                      ? '0.52'
+                    ? '0.2'
+                    : isBack
+                      ? '0.26'
                       : '1';
                 labelEl.style.zIndex = String(Math.round((depthZ + 4) * 10));
             });

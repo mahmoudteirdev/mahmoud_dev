@@ -97,7 +97,7 @@ Built directly on **`three` (`@types/three`)** in Neo-Brutalist `#000000` / `#AD
 | [webgl-utils.ts](lib/three/webgl-utils.ts) | Shared WebGL Lifecycle Helpers | `IntersectionObserver` + `visibilitychange` pausing, `prefers-reduced-motion` static frame support, `try/catch` fallback, recursive `.dispose()` |
 
 **Performance & Stability Guarantees:**
-- **Zero LCP/SSR Blocking:** Both scenes mount lazily via `next/dynamic(..., { ssr: false })`, and `Stack3DScene` loads only when `3D_MATRIX` is toggled.
+- **Zero LCP/SSR Blocking:** Both scenes mount lazily via `next/dynamic(..., { ssr: false })`, keeping `3D_MATRIX` interactive by default while preserving `GRID_VIEW` via one click.
 - **Viewport Pausing & Cleanup:** Animation loops halt automatically off-screen or in background tabs and dispose all geometries, materials, and renderers on unmount.
 
 ---
