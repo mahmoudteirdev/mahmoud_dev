@@ -1,6 +1,7 @@
 import React from 'react'
 import type { Metadata } from 'next'
 import prisma from '@/lib/db'
+import { getCachedAllProjects } from '@/lib/queries'
 import { notFound } from 'next/navigation'
 import Image from 'next/image'
 import Link from 'next/link'
@@ -34,9 +35,10 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 export default async function ProjectPage({ params }: PageProps) {
     const { id } = await params
-    const project = await prisma.project.findUnique({
-        where: { id }
-    })
+    const cachedProjects = await getCachedAllProjects()
+    const project =
+        cachedProjects.find((p) => p.id === id) ??
+        (await prisma.project.findUnique({ where: { id } }))
 
     if (!project) notFound()
 
@@ -87,7 +89,7 @@ export default async function ProjectPage({ params }: PageProps) {
                             href={project.liveUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="flex items-center gap-2 bg-black text-[#adff2f] px-6 py-4 font-black uppercase border-4 border-black brutal-shadow hover:bg-white hover:text-black hover:translate-x-1 hover:translate-y-1 hover:shadow-none transition-all"
+                            className="press-feedback flex items-center gap-2 bg-black text-[#adff2f] px-6 py-4 font-black uppercase border-4 border-black brutal-shadow hover:bg-white hover:text-black hover:translate-x-1 hover:translate-y-1 hover:shadow-none"
                         >
                             <ExternalLink size={20} className="stroke-[3]" />
                             Initialize_Link
@@ -98,7 +100,7 @@ export default async function ProjectPage({ params }: PageProps) {
                             href={project.githubUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="flex items-center gap-2 bg-white text-black px-6 py-4 font-black uppercase border-4 border-black brutal-shadow hover:bg-[#adff2f] hover:translate-x-1 hover:translate-y-1 hover:shadow-none transition-all"
+                            className="press-feedback flex items-center gap-2 bg-white text-black px-6 py-4 font-black uppercase border-4 border-black brutal-shadow hover:bg-[#adff2f] hover:translate-x-1 hover:translate-y-1 hover:shadow-none"
                         >
                             <Github size={20} className="stroke-[3]" />
                             Source_Code

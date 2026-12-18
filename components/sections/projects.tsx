@@ -21,25 +21,25 @@ export const Projects = ({ projects }: { projects: any[] }) => {
                     {projects.map((project, i) => (
                         <motion.div
                             key={project.id}
-                            initial={{ opacity: 0, y: 36 }}
+                            initial={{ opacity: 0, y: 24 }}
                             whileInView={{ opacity: 1, y: 0 }}
-                            transition={{ duration: 0.5 }}
+                            transition={{ duration: 0.35, ease: [0.23, 1, 0.32, 1] }}
                             viewport={{ once: true, amount: 0.15 }}
-                            className="group grid grid-cols-1 lg:grid-cols-12 gap-0 border-4 border-black neo-shadow-hover transition-[transform,box-shadow] overflow-hidden bg-white"
+                            className="group grid grid-cols-1 lg:grid-cols-12 gap-0 border-4 border-black neo-shadow-hover overflow-hidden bg-white"
                         >
                             <div className={`lg:col-span-7 border-black border-b-4 lg:border-b-0 ${i % 2 === 0 ? 'lg:border-r-4' : 'lg:border-l-4 lg:order-2'} bg-black relative min-h-[400px]`}>
                                 {project.image && (
-                                    <Link href={`/project/${project.id}`} className="block w-full h-full relative cursor-pointer overflow-hidden z-10 group/img">
+                                    <Link href={`/project/${project.id}`} prefetch className="block w-full h-full relative cursor-pointer overflow-hidden z-10 group/img">
                                         <Image
                                             src={project.image}
                                             alt={project.title}
                                             fill
                                             sizes="(max-width: 1024px) 100vw, 60vw"
-                                            className="w-full h-full object-cover grayscale group-hover/img:grayscale-0 transition-[filter,transform] duration-500 scale-105 group-hover/img:scale-100"
+                                            className="w-full h-full object-cover grayscale group-hover/img:grayscale-0 transition-[filter,transform] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] scale-[1.03] group-hover/img:scale-100"
                                             referrerPolicy="no-referrer"
                                         />
-                                        <div className="absolute inset-0 bg-black/50 flex items-center justify-center opacity-0 group-hover/img:opacity-100 transition-opacity">
-                                            <span className="bg-[#adff2f] text-black font-black uppercase px-6 py-3 border-4 border-black text-sm brutal-shadow hover:translate-x-1 hover:translate-y-1 hover:shadow-none transition-[transform,box-shadow]">
+                                        <div className="absolute inset-0 bg-black/50 flex items-center justify-center opacity-0 group-hover/img:opacity-100 transition-opacity duration-200">
+                                            <span className="press-feedback bg-[#adff2f] text-black font-black uppercase px-6 py-3 border-4 border-black text-sm brutal-shadow">
                                                 View_Details
                                             </span>
                                         </div>
@@ -47,7 +47,7 @@ export const Projects = ({ projects }: { projects: any[] }) => {
                                 )}
                             </div>
 
-                            <div className={`lg:col-span-5 p-6 md:p-12 flex flex-col justify-center bg-white group-hover:bg-neon transition-colors ${i % 2 !== 0 ? 'lg:order-1' : ''}`}>
+                            <div className={`lg:col-span-5 p-6 md:p-12 flex flex-col justify-center bg-white group-hover:bg-neon transition-colors duration-200 ${i % 2 !== 0 ? 'lg:order-1' : ''}`}>
                                 <div className="flex flex-wrap gap-2 mb-6">
                                     {project.tags.map((tag: string) => (
                                         <span key={tag} className="bg-black text-white px-3 py-1 font-bold text-xs uppercase">
@@ -57,7 +57,7 @@ export const Projects = ({ projects }: { projects: any[] }) => {
                                 </div>
 
                                 <h3 className="text-3xl md:text-4xl font-extrabold uppercase mb-6 leading-none tracking-tighter">
-                                    <Link href={`/project/${project.id}`} className="hover:underline">
+                                    <Link href={`/project/${project.id}`} prefetch className="hover:underline">
                                         {project.title}
                                     </Link>
                                 </h3>
@@ -69,7 +69,8 @@ export const Projects = ({ projects }: { projects: any[] }) => {
                                 <div className="flex flex-wrap gap-4">
                                     <Link
                                         href={`/project/${project.id}`}
-                                        className="w-fit border-4 border-black px-6 py-3 bg-black text-neon font-extrabold uppercase neo-shadow-sm hover:translate-y-1 hover:shadow-none transition-[transform,box-shadow]"
+                                        prefetch
+                                        className="press-feedback w-fit border-4 border-black px-6 py-3 bg-black text-neon font-extrabold uppercase neo-shadow-sm hover:translate-y-1 hover:shadow-none"
                                     >
                                         Details
                                     </Link>
@@ -78,7 +79,7 @@ export const Projects = ({ projects }: { projects: any[] }) => {
                                             href={project.liveUrl}
                                             target="_blank"
                                             rel="noopener noreferrer"
-                                            className="w-fit border-4 border-black px-6 py-3 bg-white font-extrabold uppercase neo-shadow-sm hover:translate-y-1 hover:shadow-none transition-[transform,box-shadow]"
+                                            className="press-feedback w-fit border-4 border-black px-6 py-3 bg-white font-extrabold uppercase neo-shadow-sm hover:translate-y-1 hover:shadow-none"
                                         >
                                             View Project
                                         </a>
@@ -98,7 +99,7 @@ export const Projects = ({ projects }: { projects: any[] }) => {
                 <div className="mt-20 flex justify-center">
                     <Link
                         href="/projects"
-                        className="bg-black text-neon border-4 border-black px-10 py-4 text-lg font-extrabold uppercase neo-shadow hover:bg-neon hover:text-black transition-all"
+                        className="press-feedback bg-black text-neon border-4 border-black px-10 py-4 text-lg font-extrabold uppercase neo-shadow hover:bg-neon hover:text-black"
                     >
                         View_All_Projects
                     </Link>

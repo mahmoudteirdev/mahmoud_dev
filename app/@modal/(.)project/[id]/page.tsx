@@ -1,5 +1,6 @@
 import React from 'react'
 import prisma from '@/lib/db'
+import { getCachedAllProjects } from '@/lib/queries'
 import { notFound } from 'next/navigation'
 import Image from 'next/image'
 import { ExternalLink, Github } from 'lucide-react'
@@ -11,9 +12,10 @@ interface PageProps {
 
 export default async function ProjectModal({ params }: PageProps) {
     const { id } = await params
-    const project = await prisma.project.findUnique({
-        where: { id }
-    })
+    const cachedProjects = await getCachedAllProjects()
+    const project =
+        cachedProjects.find((p) => p.id === id) ??
+        (await prisma.project.findUnique({ where: { id } }))
 
     if (!project) notFound()
 
@@ -81,10 +83,10 @@ export default async function ProjectModal({ params }: PageProps) {
                                         href={project.liveUrl}
                                         target="_blank"
                                         rel="noopener noreferrer"
-                                        className="flex items-center justify-between gap-2 bg-black text-[#adff2f] px-6 py-4 font-black uppercase border-4 border-black brutal-shadow hover:bg-white hover:text-black hover:translate-x-1 hover:translate-y-1 hover:shadow-none transition-all group"
+                                        className="press-feedback flex items-center justify-between gap-2 bg-black text-[#adff2f] px-6 py-4 font-black uppercase border-4 border-black brutal-shadow hover:bg-white hover:text-black hover:translate-x-1 hover:translate-y-1 hover:shadow-none group"
                                     >
                                         <span>Visit_Live</span>
-                                        <ExternalLink size={18} className="group-hover:rotate-45 transition-transform" />
+                                        <ExternalLink size={18} className="group-hover:rotate-45 transition-transform duration-150" />
                                     </a>
                                 )}
                                 {project.githubUrl && (
@@ -92,10 +94,10 @@ export default async function ProjectModal({ params }: PageProps) {
                                         href={project.githubUrl}
                                         target="_blank"
                                         rel="noopener noreferrer"
-                                        className="flex items-center justify-between gap-2 bg-white text-black px-6 py-4 font-black uppercase border-4 border-black brutal-shadow hover:bg-[#adff2f] hover:translate-x-1 hover:translate-y-1 hover:shadow-none transition-all group"
+                                        className="press-feedback flex items-center justify-between gap-2 bg-white text-black px-6 py-4 font-black uppercase border-4 border-black brutal-shadow hover:bg-[#adff2f] hover:translate-x-1 hover:translate-y-1 hover:shadow-none group"
                                     >
                                         <span>Source_Code</span>
-                                        <Github size={18} className="group-hover:scale-110 transition-transform" />
+                                        <Github size={18} className="group-hover:scale-110 transition-transform duration-150" />
                                     </a>
                                 )}
                             </div>

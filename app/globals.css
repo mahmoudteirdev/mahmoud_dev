@@ -13,6 +13,9 @@
   --shadow-neo: 8px 8px 0px 0px rgba(0, 0, 0, 1);
   --shadow-neo-sm: 4px 4px 0px 0px rgba(0, 0, 0, 1);
   --shadow-neo-hover: 12px 12px 0px 0px rgba(0, 0, 0, 1);
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
 }
 
 @layer base {
@@ -81,12 +84,18 @@
   }
 
   .neo-shadow-hover {
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    transition: transform 200ms var(--ease-out), box-shadow 200ms var(--ease-out);
   }
 
-  .neo-shadow-hover:hover {
-    box-shadow: 12px 12px 0px 0px rgba(0, 0, 0, 1);
-    transform: translate(-4px, -4px);
+  .neo-shadow-hover:active {
+    transform: scale(0.99);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .neo-shadow-hover:hover {
+      box-shadow: 12px 12px 0px 0px rgba(0, 0, 0, 1);
+      transform: translate(-4px, -4px);
+    }
   }
 
   .brutal-shadow {
@@ -94,12 +103,67 @@
   }
 
   .brutal-shadow-hover {
-    transition: transform 0.15s ease, box-shadow 0.15s ease;
+    transition: transform 160ms var(--ease-out), box-shadow 160ms var(--ease-out);
   }
 
-  .brutal-shadow-hover:hover {
-    box-shadow: 6px 6px 0px 0px rgba(0, 0, 0, 1);
-    transform: translate(-2px, -2px);
+  @media (hover: hover) and (pointer: fine) {
+    .brutal-shadow-hover:hover {
+      box-shadow: 6px 6px 0px 0px rgba(0, 0, 0, 1);
+      transform: translate(-2px, -2px);
+    }
+  }
+
+  .press-feedback {
+    transition: transform 160ms var(--ease-out), background-color 160ms ease, color 160ms ease, box-shadow 160ms var(--ease-out);
+  }
+
+  .press-feedback:active {
+    transform: scale(0.97);
+  }
+
+  .modal-backdrop {
+    opacity: 0;
+    transition: opacity 220ms var(--ease-out);
+  }
+
+  .modal-backdrop[data-state="open"] {
+    opacity: 1;
+  }
+
+  .modal-backdrop[data-state="closing"] {
+    opacity: 0;
+    transition-duration: 160ms;
+  }
+
+  .modal-panel {
+    opacity: 0;
+    transform: scale(0.96);
+    transform-origin: center;
+    transition: opacity 220ms var(--ease-out), transform 220ms var(--ease-out);
+  }
+
+  .modal-panel[data-state="open"] {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  .modal-panel[data-state="closing"] {
+    opacity: 0;
+    transform: scale(0.96);
+    transition-duration: 160ms;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .modal-panel,
+    .modal-panel[data-state="open"],
+    .modal-panel[data-state="closing"] {
+      transform: none;
+    }
+
+    .press-feedback:active,
+    .neo-shadow-hover:active {
+      transform: none;
+    }
   }
 
   /* Marquee Animation */
