@@ -13,7 +13,7 @@ interface Skill {
     order: number
 }
 
-const CATEGORIES = ['Frontend', 'Backend', 'Tools', 'Design', 'DevOps', 'Other']
+const CATEGORIES = ['Frontend', 'Backend', 'Data', 'AI', 'Tools', 'Design', 'DevOps', 'Other']
 
 function SkillForm({
     skill,

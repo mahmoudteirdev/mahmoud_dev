@@ -26,8 +26,70 @@ export default async function PortfolioPage() {
     getCachedSiteSettings()
   ]);
 
+  const baseUrl =
+    process.env.NEXT_PUBLIC_APP_URL ||
+    process.env.BETTER_AUTH_URL ||
+    (process.env.VERCEL_PROJECT_PRODUCTION_URL
+      ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+      : 'https://mahmoud-teir.vercel.app');
+
+  const sameAs = [siteSettings?.githubUrl, siteSettings?.linkedinUrl]
+    .filter((u): u is string => Boolean(u && u !== '#'))
+    .map((u) => (/^https?:\/\//i.test(u) ? u : `https://${u}`));
+
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'Person',
+        '@id': `${baseUrl}/#person`,
+        name: adminUser?.name || 'Mahmoud Teir',
+        jobTitle: 'Software, Data & AI Developer',
+        description:
+          adminUser?.bio ||
+          'Software Development graduate (Islamic University of Gaza, 2023) specializing in Full-Stack Engineering, Data Analytics, and Applied AI.',
+        url: baseUrl,
+        email: siteSettings?.displayEmail || 'mahmoudteirbusiness@gmail.com',
+        alumniOf: {
+          '@type': 'CollegeOrUniversity',
+          name: 'Islamic University of Gaza',
+        },
+        knowsAbout: skills.slice(0, 20).map((s) => s.name),
+        sameAs,
+      },
+      {
+        '@type': 'Organization',
+        '@id': `${baseUrl}/#organization`,
+        name: 'MAHMOUD.DEV',
+        url: baseUrl,
+        email: siteSettings?.displayEmail || 'mahmoudteirbusiness@gmail.com',
+        contactPoint: {
+          '@type': 'ContactPoint',
+          email: siteSettings?.displayEmail || 'mahmoudteirbusiness@gmail.com',
+          contactType: 'technical inquiries',
+        },
+        address: {
+          '@type': 'PostalAddress',
+          addressCountry: 'SA',
+        },
+        sameAs,
+      },
+      {
+        '@type': 'WebSite',
+        '@id': `${baseUrl}/#website`,
+        name: 'MAHMOUD.DEV',
+        url: baseUrl,
+        publisher: { '@id': `${baseUrl}/#person` },
+      },
+    ],
+  };
+
   return (
     <main className="min-h-screen">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
       <Navbar cvUrl={adminUser?.cvUrl} siteSettings={siteSettings} />
       <Hero siteSettings={siteSettings} />
       <Stack skills={skills} />

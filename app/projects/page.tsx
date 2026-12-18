@@ -35,7 +35,7 @@ export default async function ProjectsArchivePage() {
                     </Link>
 
                     <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-16">
-                        <SectionHeader title="All_Projects" className="mb-0" />
+                        <SectionHeader title="All_Projects" as="h1" className="mb-0" />
                         <p className="font-bold uppercase text-sm md:text-base border-l-4 border-black pl-4 max-w-md">
                             {projects.length} archived systems &amp; builds across full-stack engineering.
                         </p>

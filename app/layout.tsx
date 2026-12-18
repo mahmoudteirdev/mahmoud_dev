@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { JetBrains_Mono } from 'next/font/google';
 import './globals.css';
 import { CommandPalette } from '@/components/ui/command-palette';
+import { PortfolioAssistant } from '@/components/ui/portfolio-assistant';
 
 const jetbrainsMono = JetBrains_Mono({
   subsets: ['latin'],
@@ -17,10 +18,13 @@ const appUrl =
 
 export const metadata: Metadata = {
   metadataBase: new URL(appUrl),
+  alternates: {
+    canonical: '/',
+  },
   title: 'Mahmoud Teir | Software, Data & AI Developer',
   description:
     'Software Development graduate (Islamic University of Gaza, 2023) specializing in Full-Stack Engineering, Data Analytics, and Applied AI.',
-  authors: [{ name: 'Mahmoud Teir' }],
+  authors: [{ name: 'Mahmoud Teir', url: appUrl }],
   creator: 'Mahmoud Teir',
   icons: {
     icon: '/favicon.svg',
@@ -55,6 +59,7 @@ export default function RootLayout({
         {children}
         {modal}
         <CommandPalette />
+        <PortfolioAssistant />
       </body>
     </html>
   );

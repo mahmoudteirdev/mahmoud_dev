@@ -313,7 +313,7 @@ export function HeroScene() {
 
     return (
         <div
-            className="relative w-full h-[380px] xl:h-[440px] border-4 border-black bg-white/90 neo-shadow flex flex-col overflow-hidden select-none"
+            className="relative w-full h-[340px] lg:h-[380px] xl:h-[440px] border-4 border-black bg-white/90 neo-shadow flex flex-col overflow-hidden select-none"
             aria-label="Interactive 3D AI and Data Core visualization"
         >
             {/* Top HUD Strip */}

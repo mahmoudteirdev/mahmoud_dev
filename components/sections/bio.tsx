@@ -45,7 +45,7 @@ export const Bio = ({ bio, image, aboutSkills, bioHeadline, bioEst }: { bio?: st
     const features = aboutSkills && aboutSkills.length > 0 ? aboutSkills : [];
 
     return (
-        <section id="bio" className="py-32 border-y-4 border-black bg-neon select-none">
+        <section id="bio" className="py-32 border-y-4 border-black bg-neon">
             <div className="max-w-7xl mx-auto px-6">
                 <div className="grid lg:grid-cols-2 gap-10 md:gap-16 items-center">
                     <div className="relative">

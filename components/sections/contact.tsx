@@ -65,36 +65,42 @@ export const Contact = ({ contactText, displayEmail }: { contactText?: string, d
                 </div>
 
                 <form ref={formRef} action={handleFormSubmit} className="space-y-8">
-                    {optimisticState?.success && (
-                        <div className="bg-[#adff2f]/10 border-4 border-[#adff2f] text-black px-6 py-4 font-extrabold uppercase text-sm flex items-center gap-3">
-                            <CheckCircle2 size={24} className="text-black" />
-                            Message Transmitted Successfully. I will be in touch shortly.
-                        </div>
-                    )}
+                    <div aria-live="polite">
+                        {optimisticState?.success && (
+                            <div className="bg-[#adff2f]/10 border-4 border-[#adff2f] text-black px-6 py-4 font-extrabold uppercase text-sm flex items-center gap-3">
+                                <CheckCircle2 size={24} className="text-black" aria-hidden="true" />
+                                Message Transmitted Successfully. I will be in touch shortly.
+                            </div>
+                        )}
 
-                    {optimisticState?.error && (
-                        <div className="bg-red-50 border-4 border-red-600 text-red-600 px-6 py-4 font-bold uppercase text-sm flex items-center gap-3">
-                            <AlertCircle size={20} />
-                            {optimisticState.error}
-                        </div>
-                    )}
+                        {optimisticState?.error && (
+                            <div className="bg-red-50 border-4 border-red-600 text-red-600 px-6 py-4 font-bold uppercase text-sm flex items-center gap-3">
+                                <AlertCircle size={20} aria-hidden="true" />
+                                {optimisticState.error}
+                            </div>
+                        )}
+                    </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-8">
                         <div className="space-y-2">
-                            <label className="text-lg font-extrabold uppercase">Your Name</label>
+                            <label htmlFor="contact-name" className="text-lg font-extrabold uppercase block">Your Name</label>
                             <input
+                                id="contact-name"
                                 name="name"
-                                className="w-full px-6 py-4 border-4 border-black bg-white focus:bg-neon outline-none neo-shadow-sm focus:shadow-none transition-all font-bold placeholder:text-gray-400"
+                                autoComplete="name"
+                                className="w-full px-6 py-4 border-4 border-black bg-white focus:bg-neon outline-none neo-shadow-sm focus:shadow-none transition-[background-color,box-shadow] font-bold placeholder:text-gray-400"
                                 placeholder="NAME_HERE"
                                 type="text"
                                 required
                             />
                         </div>
                         <div className="space-y-2">
-                            <label className="text-lg font-extrabold uppercase">Your Email</label>
+                            <label htmlFor="contact-email" className="text-lg font-extrabold uppercase block">Your Email</label>
                             <input
+                                id="contact-email"
                                 name="email"
-                                className="w-full px-6 py-4 border-4 border-black bg-white focus:bg-neon outline-none neo-shadow-sm focus:shadow-none transition-all font-bold placeholder:text-gray-400"
+                                autoComplete="email"
+                                className="w-full px-6 py-4 border-4 border-black bg-white focus:bg-neon outline-none neo-shadow-sm focus:shadow-none transition-[background-color,box-shadow] font-bold placeholder:text-gray-400"
                                 placeholder="EMAIL_ADDRESS"
                                 type="email"
                                 required
@@ -103,10 +109,11 @@ export const Contact = ({ contactText, displayEmail }: { contactText?: string, d
                     </div>
 
                     <div className="space-y-2">
-                        <label className="text-lg font-extrabold uppercase">Message</label>
+                        <label htmlFor="contact-message" className="text-lg font-extrabold uppercase block">Message</label>
                         <textarea
+                            id="contact-message"
                             name="message"
-                            className="w-full px-6 py-4 border-4 border-black bg-white focus:bg-neon outline-none neo-shadow-sm focus:shadow-none transition-all font-bold placeholder:text-gray-400 resize-none"
+                            className="w-full px-6 py-4 border-4 border-black bg-white focus:bg-neon outline-none neo-shadow-sm focus:shadow-none transition-[background-color,box-shadow] font-bold placeholder:text-gray-400 resize-none"
                             placeholder="DESCRIBE_PROJECT..."
                             rows={6}
                             required

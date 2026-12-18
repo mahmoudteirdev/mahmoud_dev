@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import dynamic from 'next/dynamic';
 import { SectionHeader } from '@/components/ui/section-header';
-import { Code2, Database, Wrench, Palette, Cloud, Terminal, LayoutGrid, Box } from 'lucide-react';
+import { Code2, Database, Wrench, Palette, Cloud, Terminal, LayoutGrid, Box, BrainCircuit, BarChart3 } from 'lucide-react';
 
 const Stack3DScene = dynamic(
     () => import('@/components/three/stack-3d-scene').then((m) => m.Stack3DScene),
@@ -25,6 +25,8 @@ export const Stack = ({ skills }: { skills: any[] }) => {
         switch (category.toLowerCase()) {
             case 'frontend': return Code2;
             case 'backend': return Database;
+            case 'data': return BarChart3;
+            case 'ai': return BrainCircuit;
             case 'tools': return Wrench;
             case 'design': return Palette;
             case 'devops': return Cloud;

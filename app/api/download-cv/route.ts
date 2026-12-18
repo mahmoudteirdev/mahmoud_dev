@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server'
+import { metric } from '@vercel/functions'
 import prisma from '@/lib/db'
 
 const ALLOWED_CV_HOSTS = ['utfs.io', 'ufs.sh']
@@ -17,6 +18,7 @@ function isAllowedCvUrl(rawUrl: string): boolean {
 }
 
 export async function GET() {
+    let outcome = 'error'
     try {
         // Fetch the active owner CV directly from DB to prevent SSRF
         const owner = await prisma.user.findFirst({
@@ -26,16 +28,19 @@ export async function GET() {
         })
 
         if (!owner?.cvUrl) {
+            outcome = 'not_found'
             return new NextResponse('CV not found', { status: 404 })
         }
 
         if (!isAllowedCvUrl(owner.cvUrl)) {
+            outcome = 'invalid_source'
             return new NextResponse('Invalid CV source', { status: 403 })
         }
 
         const response = await fetch(owner.cvUrl)
 
         if (!response.ok) {
+            outcome = 'upstream_error'
             return new NextResponse('Failed to fetch file', { status: 502 })
         }
 
@@ -44,6 +49,7 @@ export async function GET() {
         const safeName = rawName.replace(/[^a-zA-Z0-9._-]/g, '_')
         const buffer = await response.arrayBuffer()
 
+        outcome = 'success'
         return new NextResponse(buffer, {
             headers: {
                 'Content-Type': contentType,
@@ -53,5 +59,7 @@ export async function GET() {
         })
     } catch {
         return new NextResponse('Download failed', { status: 500 })
+    } finally {
+        metric('cv.downloaded', 1, { outcome })
     }
 }
